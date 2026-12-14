@@ -1,0 +1,13 @@
+.venv/
+.vault/
+.dsh-home/
+lean_workspace/.lake/
+engine/lean_harness_runs/
+engine/rsi_harness_tree/.rsi.lock
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.trace
+discovery_runs/
+.DS_Store

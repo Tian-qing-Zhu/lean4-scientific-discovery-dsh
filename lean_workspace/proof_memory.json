@@ -1,0 +1,28 @@
+{
+  "lessons": [
+    {
+      "category": "unknown_identifier",
+      "trigger_pattern": "Filter.tendsto_const_nhds",
+      "fix_guidance": "In Mathlib v4.36, use root `tendsto_const_nhds` (NOT `Filter.tendsto_const_nhds`).",
+      "hits": 6
+    },
+    {
+      "category": "nonlinear_arithmetic",
+      "trigger_pattern": "linarith failed to find a contradiction",
+      "fix_guidance": "For degree-3 rational monotonicity inequalities `a*P1*(a*P2+b) < a*P2*(a*P1+b)`, introduce `have h_prod : 0 < a * b := mul_pos ha hb` before calling `nlinarith`.",
+      "hits": 0
+    },
+    {
+      "category": "type_mismatch",
+      "trigger_pattern": "if_pos",
+      "fix_guidance": "In Lean v4.36, prefer `simp only [fn_name, h_cond, \u2193reduceIte]` instead of `if_pos`.",
+      "hits": 6
+    },
+    {
+      "category": "unsolved_tactic_goal",
+      "trigger_pattern": "Filter.Tendsto",
+      "fix_guidance": "For rational saturation `k*x/(k*x+d) -> 1` at `Filter.atTop`, rewrite via `Filter.Tendsto.congr'` to `1 - d / (k*x + d)` and apply `Filter.Tendsto.inv_tendsto_atTop`. For `0+` onset `q(x)/x -> K`, cancel `x \u2260 0` on `self_mem_nhdsWithin` and use `ContinuousAt.div` + `mono_left nhdsWithin_le_nhds`.",
+      "hits": 15
+    }
+  ]
+}

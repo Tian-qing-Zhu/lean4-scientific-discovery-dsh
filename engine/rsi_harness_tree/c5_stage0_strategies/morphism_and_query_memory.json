@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.4",
+  "max_utf8_bytes": 2048,
+  "strategies": [
+    {
+      "strategy_id": "c5_restore_transcendental_scale",
+      "failure_gate": "MORPHISM_OR_SI_UNIT_GATE",
+      "trigger_cue": "requires dimensionless argument",
+      "actionable_rule": "When a source paper applies exp/log/tanh to a dimensionless variable X mapped to a dimensional target variable v, introduce a fixed_parameter v_scale with identical 7D SI vector to v and map X -> v / v_scale.",
+      "retrievals": 1,
+      "survival_improvements": 1,
+      "quarantined": false
+    },
+    {
+      "strategy_id": "c5_scrub_eponyms_from_prose",
+      "failure_gate": "PROVENANCE_OR_SMUGGLING_GATE",
+      "trigger_cue": "leaked into double-blind field",
+      "actionable_rule": "Keep author surnames, DOIs, and journal names strictly inside provenance_meta; name mechanisms by mathematical operator or conservation structure only.",
+      "retrievals": 1,
+      "survival_improvements": 1,
+      "quarantined": false
+    }
+  ]
+}

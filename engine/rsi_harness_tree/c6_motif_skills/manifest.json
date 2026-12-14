@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.4",
+  "max_skill_bytes": 1536,
+  "max_active_skills_per_prompt": 2,
+  "max_combined_active_bytes": 2600,
+  "skills": [
+    {
+      "skill_id": "nhds_within_onset",
+      "path": "nhds_within_onset/SKILL.md",
+      "ast_triggers": [
+        "nhdsWithin",
+        "onset_scaling"
+      ],
+      "retrievals": 9,
+      "passes_after_retrieval": 6,
+      "quarantined": false
+    },
+    {
+      "skill_id": "rational_at_top_saturation",
+      "path": "rational_at_top_saturation/SKILL.md",
+      "ast_triggers": [
+        "Filter.atTop",
+        "StrictMonoOn"
+      ],
+      "retrievals": 8,
+      "passes_after_retrieval": 6,
+      "quarantined": false
+    },
+    {
+      "skill_id": "arrhenius_exponential",
+      "path": "arrhenius_exponential/SKILL.md",
+      "ast_triggers": [
+        "Real.exp"
+      ],
+      "retrievals": 2,
+      "passes_after_retrieval": 1,
+      "quarantined": false
+    }
+  ]
+}

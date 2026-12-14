@@ -1,0 +1,25 @@
+{
+  "lemmas": [
+    {
+      "module": "SciDiscovery.Theories.TwoStateBlockingIsotherm.CandidateSubmission",
+      "name": "denom_pos",
+      "signature": "(m : CandidateMechanism) {x : \u211d} (hx : (0 : \u211d) \u2264 x) : (0 : \u211d) < m.r_in * x + m.r_out",
+      "motif_tokens": [
+        "r_in",
+        "r_out"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission",
+      "name": "k_des_pos",
+      "signature": "(m : CandidateMechanism) (T_inv : \u211d) : (0 : \u211d) < k_des m T_inv := mul_pos m.h_k_d0 (Real.exp_pos _) lemma denom_pos (m : CandidateMechanism) {P : \u211d} (hP : (0 : \u211d) \u2264 P) (T_inv : \u211d) ",
+      "motif_tokens": [
+        "T_inv",
+        "k_des",
+        "T_inv",
+        "mul_pos",
+        "h_k_d"
+      ]
+    }
+  ]
+}

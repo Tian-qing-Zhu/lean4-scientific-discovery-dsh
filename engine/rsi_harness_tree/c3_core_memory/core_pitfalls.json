@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.4",
+  "max_utf8_bytes": 2048,
+  "rules": [
+    {
+      "rule_id": "c3_mathlib436_const_nhds",
+      "category": "unknown_identifier",
+      "trigger_pattern": "Filter.tendsto_const_nhds",
+      "fix_guidance": "Use root `tendsto_const_nhds` in Mathlib v4.36 (not `Filter.tendsto_const_nhds`).",
+      "pinned": true,
+      "retrievals": 4,
+      "passes_after_retrieval": 4,
+      "quarantined": false
+    },
+    {
+      "rule_id": "c3_mathlib436_ite_simp",
+      "category": "type_mismatch",
+      "trigger_pattern": "if_pos",
+      "fix_guidance": "Prefer `simp only [fn, h_cond, \u2193reduceIte]` instead of deprecated `if_pos`.",
+      "pinned": true,
+      "retrievals": 1,
+      "passes_after_retrieval": 1,
+      "quarantined": false
+    },
+    {
+      "rule_id": "c3_cubic_rational_nlinarith",
+      "category": "nonlinear_arithmetic",
+      "trigger_pattern": "linarith failed",
+      "fix_guidance": "Introduce `have h_prod := mul_pos ha hb` before `nlinarith` on degree-3 rational products.",
+      "pinned": true,
+      "retrievals": 1,
+      "passes_after_retrieval": 1,
+      "quarantined": false
+    }
+  ]
+}

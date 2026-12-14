@@ -1,0 +1,24 @@
+import SciDiscovery.Theories.CategoricalHallMinimalQuotient
+import SciDiscovery.Theories.UnifiedKineticArrheniusFlow
+import SciDiscovery.Theories.TwoStateBlockingIsotherm
+/-!
+  SciDiscovery Regression Lock Suite
+  Every committed scientific theory registers an immutable type-signature check here.
+-/
+namespace SciDiscovery.Regression
+
+theorem harness_initialized : True := trivial
+
+
+theorem lock_TwoStateBlockingIsotherm : SciDiscovery.Theories.TwoStateBlockingIsotherm.LockedSpec.ExpectedExplanationType SciDiscovery.Theories.TwoStateBlockingIsotherm.CandidateSubmission.CandidateMechanism SciDiscovery.Theories.TwoStateBlockingIsotherm.CandidateSubmission.SteadyStateObservable :=
+  SciDiscovery.Theories.TwoStateBlockingIsotherm.CandidateSubmission.mechanism_explains_phenomenon
+
+
+theorem lock_UnifiedKineticArrheniusFlow : SciDiscovery.Theories.UnifiedKineticArrheniusFlow.LockedSpec.ExpectedUnifiedExplanationType SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.CandidateMechanism SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.MasterObservable SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.Regime_1 SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.Regime_2 SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.Regime_3 SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.Regime_4 :=
+  SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission.mechanism_explains_phenomenon
+
+
+theorem lock_CategoricalHallMinimalQuotient : SciDiscovery.Theories.CategoricalHallMinimalQuotient.LockedSpec.ExpectedExplanationType SciDiscovery.Theories.CategoricalHallMinimalQuotient.CandidateSubmission.CandidateMechanism SciDiscovery.Theories.CategoricalHallMinimalQuotient.CandidateSubmission.SteadyStateObservable :=
+  SciDiscovery.Theories.CategoricalHallMinimalQuotient.CandidateSubmission.mechanism_explains_phenomenon
+
+end SciDiscovery.Regression
