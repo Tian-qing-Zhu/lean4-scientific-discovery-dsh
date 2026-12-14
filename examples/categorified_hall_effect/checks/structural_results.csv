@@ -1,0 +1,96 @@
+test_group,case_id,mesh_N,matrix_dim,parameters,numerical_value,reference_value,abs_error
+Test1_Ehresmann_2Jet,T1_fock4_original_true,64,4,"beta=1,Delta=ln2,mu=0",0.33333333333333331,0.33333333333333331,0.00000e+00
+Test1_Ehresmann_2Jet,T1_fock4_naive_uncorrected,64,4,"alpha=0.8,O(1)_anomalous_error",0.0041486039561522735,0.33333333333333331,3.29185e-01
+Test1_Ehresmann_2Jet,T1_fock4_naive_vs_closed_form,64,4,"alpha=0.8,exact_commutator_shift",0.0041486039561522735,0.0041486039561521859,8.76035e-17
+Test1_Ehresmann_2Jet,T1_fock4_covariant_ehresmann,64,4,"alpha=0.8,W(0)=I4",0.33333333333333331,0.33333333333333331,0.00000e+00
+Test1_Ehresmann_2Jet,T1_fock4_rotated_W0k_covariant,64,4,"alpha=0.8,W_full(k,0)=W0(k)!=I4",0.3333333333333337,0.33333333333333331,3.88578e-16
+Test1_Ehresmann_2Jet,T1_fock4_rotated_W0k_FD8_naive,64,4,"alpha=0.8,8th_order_FD_theta",0.0041486039561496792,0.0041486039561521859,2.50668e-15
+Test1_Ehresmann_2Jet,T1_fock4_rotated_W0k_FD8_covariant,64,4,"alpha=0.8,8th_order_FD_theta",0.33333333333333032,0.33333333333333331,2.99760e-15
+Test1_Ehresmann_2Jet,T1_single2_original_true,64,2,"beta=1,Delta=ln2,1-particle",0.60000000000000009,0.59999999999999998,1.11022e-16
+Test1_Ehresmann_2Jet,T1_single2_naive_uncorrected,64,2,"alpha=0.8,O(1)_anomalous_error",0.0074674871210740927,0.59999999999999998,5.92533e-01
+Test1_Ehresmann_2Jet,T1_single2_covariant_ehresmann,64,2,"alpha=0.8,1-particle_covariant",0.60000000000000009,0.59999999999999998,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_kubo_fock4,64,4,"beta*Delta=0.10 (0.100000),mu=0",0.04995837495787997,0.049958374957879977,6.93889e-18
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_kubo_1particle2,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.099667994624955847,0.099667994624955819,2.77556e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.0049792510467735179,0.0049792510467734363,8.15320e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_uhlmann_band_curv_tanh2,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.0099337091525602394,0.009933709152560222,1.73472e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.0009900728704232485,0.00099007287042324654,1.95156e-18
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_uhlmann_plaq64_mean,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.00098591077450132982,0.00099007287042324654,4.16210e-06
+Test2_Uhlmann_vs_Kubo,T2_bd_0.10_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=0.10 (0.100000),mu=0",0.00099007126617478244,0.00099007287042324654,1.60425e-09
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_kubo_fock4,64,4,"beta*Delta=0.25 (0.250000),mu=0",0.12435300177159622,0.12435300177159621,1.38778e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_kubo_1particle2,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.24491866240370913,0.24491866240370913,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.030456370859785416,0.030456370859785475,5.89806e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_uhlmann_band_curv_tanh2,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.059985151193622042,0.059985151193622042,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.014691482994426165,0.014691482994426167,1.73472e-18
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_uhlmann_plaq64_mean,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.014632833780529722,0.014691482994426167,5.86492e-05
+Test2_Uhlmann_vs_Kubo,T2_bd_0.25_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=0.25 (0.250000),mu=0",0.014691463490134442,0.014691482994426167,1.95043e-08
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_kubo_fock4,64,4,"beta*Delta=ln2 (0.693147),mu=0",0.33333333333333331,0.33333333333333331,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_kubo_1particle2,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.60000000000000009,0.59999999999999998,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.20000000000000004,0.19999999999999996,8.32667e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_uhlmann_band_curv_tanh2,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.35999999999999999,0.35999999999999999,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.21600000000000003,0.21599999999999997,5.55112e-17
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_uhlmann_plaq64_mean,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.21541234380209803,0.21599999999999997,5.87656e-04
+Test2_Uhlmann_vs_Kubo,T2_bd_ln2_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=ln2 (0.693147),mu=0",0.2159999191966869,0.21599999999999997,8.08033e-08
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_kubo_fock4,64,4,"beta*Delta=ln3 (1.098612),mu=0",0.50000000000000011,0.5,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_kubo_1particle2,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.80000000000000016,0.80000000000000004,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.40000000000000019,0.40000000000000002,1.66533e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_uhlmann_band_curv_tanh2,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.64000000000000012,0.64000000000000012,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.51200000000000023,0.51200000000000012,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_uhlmann_plaq64_mean,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.51121590343477152,0.51200000000000012,7.84097e-04
+Test2_Uhlmann_vs_Kubo,T2_bd_ln3_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=ln3 (1.098612),mu=0",0.51199996449791652,0.51200000000000012,3.55021e-08
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_kubo_fock4,64,4,"beta*Delta=ln4 (1.386294),mu=0",0.59999999999999998,0.59999999999999998,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_kubo_1particle2,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.88235294117647056,0.88235294117647056,0.00000e+00
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.52941176470588247,0.52941176470588236,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_uhlmann_band_curv_tanh2,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.77854671280276833,0.7785467128027681,2.22045e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.68695298188479559,0.68695298188479537,2.22045e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_uhlmann_plaq64_mean,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.68630565240653807,0.68695298188479537,6.47329e-04
+Test2_Uhlmann_vs_Kubo,T2_bd_ln4_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=ln4 (1.386294),mu=0",0.68695299070008498,0.68695298188479537,8.81529e-09
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_kubo_fock4,64,4,"beta*Delta=3.0 (3.000000),mu=0",0.90514825364486651,0.9051482536448664,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_kubo_1particle2,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.99505475368673069,0.99505475368673046,2.22045e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_uhlmann_conn_1_minus_sech,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.90067207258056692,0.90067207258056681,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_uhlmann_band_curv_tanh2,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.99013396283456012,0.99013396283455979,3.33067e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_uhlmann_mean_curv_tanh3,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.98523750650520936,0.98523750650520925,1.11022e-16
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_uhlmann_plaq64_mean,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.98519613136953454,0.98523750650520925,4.13751e-05
+Test2_Uhlmann_vs_Kubo,T2_bd_3.0_uhlmann_plaq_richardson_mean,64,2,"beta*Delta=3.0 (3.000000),mu=0",0.98523751386831848,0.98523750650520925,7.36311e-09
+Test3a_Detuning_GrandFock,T3a_d_ln2_mu_0.0,64,4,"beta*Delta=ln2,beta*mu=0.0",0.33333333333333331,0.33333333333333331,0.00000e+00
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln2_mu_0.0,64,4,"beta*Delta=ln2,beta*mu=0.0,FD8_dmz_dmu",0.33333333333332443,0.33333333333333331,8.88178e-15
+Test3a_Detuning_GrandFock,T3a_d_ln2_mu_0.7,64,4,"beta*Delta=ln2,beta*mu=0.7",0.2993809991717935,0.29938099917179345,5.55112e-17
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln2_mu_0.7,64,4,"beta*Delta=ln2,beta*mu=0.7,FD8_dmz_dmu",0.29938099917177613,0.2993809991717935,1.73750e-14
+Test3a_Detuning_GrandFock,T3a_d_ln2_mu_1.5,64,4,"beta*Delta=ln2,beta*mu=1.5",0.20819398128032068,0.20819398128032074,5.55112e-17
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln2_mu_1.5,64,4,"beta*Delta=ln2,beta*mu=1.5,FD8_dmz_dmu",0.20819398128032565,0.20819398128032068,4.96825e-15
+Test3a_Detuning_GrandFock,T3a_d_ln2_mu_2.5,64,4,"beta*Delta=ln2,beta*mu=2.5",0.10159449884294808,0.10159449884294806,1.38778e-17
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln2_mu_2.5,64,4,"beta*Delta=ln2,beta*mu=2.5,FD8_dmz_dmu",0.10159449884295038,0.10159449884294808,2.30371e-15
+Test3a_Detuning_GrandFock,T3a_d_ln4_mu_0.0,64,4,"beta*Delta=ln4,beta*mu=0.0",0.59999999999999998,0.59999999999999998,0.00000e+00
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln4_mu_0.0,64,4,"beta*Delta=ln4,beta*mu=0.0,FD8_dmz_dmu",0.59999999999997378,0.59999999999999998,2.62013e-14
+Test3a_Detuning_GrandFock,T3a_d_ln4_mu_0.7,64,4,"beta*Delta=ln4,beta*mu=0.7",0.55470599158695388,0.55470599158695377,1.11022e-16
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln4_mu_0.7,64,4,"beta*Delta=ln4,beta*mu=0.7,FD8_dmz_dmu",0.55470599158698586,0.55470599158695388,3.19744e-14
+Test3a_Detuning_GrandFock,T3a_d_ln4_mu_1.5,64,4,"beta*Delta=ln4,beta*mu=1.5",0.41876892246280123,0.41876892246280123,0.00000e+00
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln4_mu_1.5,64,4,"beta*Delta=ln4,beta*mu=1.5,FD8_dmz_dmu",0.41876892246281466,0.41876892246280123,1.34337e-14
+Test3a_Detuning_GrandFock,T3a_d_ln4_mu_2.5,64,4,"beta*Delta=ln4,beta*mu=2.5",0.22707209243636298,0.22707209243636295,2.77556e-17
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_d_ln4_mu_2.5,64,4,"beta*Delta=ln4,beta*mu=2.5,FD8_dmz_dmu",0.2270720924362673,0.22707209243636298,9.56735e-14
+Test3b_Isoconducting_Stack_Separation,T3b_mu_0.0_sysB_16state_vs_sysA_4state_diff,64,16,"beta*mu=0.0,sysA(4d,0.6@0)_vs_sysB(16d,0.6@0)",0.60000000000000009,0.59999999999999998,1.11022e-16
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_16state_stack_mu_0.0,64,16,"16state_stack,beta*mu=0.0,FD8_dmz_dmu",0.59999999999997478,0.60000000000000009,2.53131e-14
+Test3b_Isoconducting_Stack_Separation,T3b_mu_0.6_sysB_16state_vs_sysA_4state_diff,64,16,"beta*mu=0.6,sysA(4d,0.6@0)_vs_sysB(16d,0.6@0)",0.55486660651335695,0.56638565168056787,1.15190e-02
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_16state_stack_mu_0.6,64,16,"16state_stack,beta*mu=0.6,FD8_dmz_dmu",0.55486660651336062,0.55486660651335695,3.66374e-15
+Test3b_Isoconducting_Stack_Separation,T3b_mu_1.2_sysB_16state_vs_sysA_4state_diff,64,16,"beta*mu=1.2,sysA(4d,0.6@0)_vs_sysB(16d,0.6@0)",0.44259167656786397,0.47641364136819131,3.38220e-02
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_16state_stack_mu_1.2,64,16,"16state_stack,beta*mu=1.2,FD8_dmz_dmu",0.44259167656778026,0.44259167656786397,8.37108e-14
+Test3b_Isoconducting_Stack_Separation,T3b_mu_2.0_sysB_16state_vs_sysA_4state_diff,64,16,"beta*mu=2.0,sysA(4d,0.6@0)_vs_sysB(16d,0.6@0)",0.27119938646435032,0.31848779935067456,4.72884e-02
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_16state_stack_mu_2.0,64,16,"16state_stack,beta*mu=2.0,FD8_dmz_dmu",0.27119938646435338,0.27119938646435032,3.05311e-15
+Test3c_Streda_Berry_Magnetization,T3c_streda_FD8_dispersive_QWZ_mu_0.7,64,4,"dispersive_unflattened_QWZ,beta=1,mu=0.7,FD8_dmz_dmu",0.41757952303810741,0.41757952303812945,2.20379e-14
+Test4a_Stieltjes_Measure_Inversion,T4a_regulated_K_eta_0.4,64,64,"C_tot=0,beta=1,mu=0.3,hbar*eta=0.4",0.03344844742918051,0.03344844742918069,1.80411e-16
+Test4a_Stieltjes_Measure_Inversion,T4a_regulated_K_eta_1.0,64,64,"C_tot=0,beta=1,mu=0.3,hbar*eta=1.0",0.051194937528621864,0.051194937528621906,4.16334e-17
+Test4a_Stieltjes_Measure_Inversion,T4a_regulated_K_eta_2.0,64,64,"C_tot=0,beta=1,mu=0.3,hbar*eta=2.0",0.13532280891918472,0.13532280891918474,2.77556e-17
+Test4a_Stieltjes_Measure_Inversion,T4a_reconstructed_gap_weight_w1,64,64,"omega_1=2*Delta_1=1.0,C_1=1",0.23980847844008929,0.23980847844009037,1.08247e-15
+Test4a_Stieltjes_Measure_Inversion,T4a_reconstructed_gap_weight_w2,64,64,"omega_2=2*Delta_2=2.0,C_2=-2",-3.6321820416857906,-3.6321820416857977,7.10543e-15
+Test4a_Stieltjes_Measure_Inversion,T4a_reconstructed_gap_weight_w3,64,64,"omega_3=2*Delta_3=3.6,C_3=1",9.1818704087744667,9.1818704087744791,1.24345e-14
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_-2.5,64,64,"C_tot=0,beta=1,mu=-2.5",0.083975772738719826,0.083975772738719826,0.00000e+00
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_-1.5,64,64,"C_tot=0,beta=1,mu=-1.5",0.08524484933309659,0.085244849333096687,9.71445e-17
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_-0.5,64,64,"C_tot=0,beta=1,mu=-0.5",0.045702985866710885,0.045702985866710968,8.32667e-17
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_+0.5,64,64,"C_tot=0,beta=1,mu=+0.5",0.045702985866710913,0.045702985866710732,1.80411e-16
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_+1.5,64,64,"C_tot=0,beta=1,mu=+1.5",0.085244849333096617,0.08524484933309634,2.77556e-16
+Test4b_Fermi_Measure_Inversion,T4b_dc_hall_mu_+2.5,64,64,"C_tot=0,beta=1,mu=+2.5",0.083975772738719909,0.083975772738720034,1.24900e-16
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a1_E_-0.5,64,64,E_1=-0.5,1.0000000000000504,1,5.04041e-14
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a2_E_+0.5,64,64,E_2=+0.5,-1.0000000000000797,-1,7.97140e-14
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a3_E_-1.0,64,64,E_3=-1.0,-2.0000000000000311,-2,3.10862e-14
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a4_E_+1.0,64,64,E_4=+1.0,2.0000000000000813,2,8.12683e-14
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a5_E_-1.8,64,64,E_5=-1.8,1.0000000000000042,1,4.21885e-15
+Test4b_Fermi_Measure_Inversion,T4b_reconstructed_band_Chern_a6_E_+1.8,64,64,E_6=+1.8,-1.0000000000000273,-1,2.73115e-14

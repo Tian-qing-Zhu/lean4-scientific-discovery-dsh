@@ -1,0 +1,137 @@
+{
+  "empirical_benchmarks": [
+    {
+      "x_value": 1.0,
+      "y_value": 0.3333333333
+    },
+    {
+      "x_value": 3.0,
+      "y_value": 0.6
+    }
+  ],
+  "falsified_baselines": [
+    {
+      "baseline_name": "Local one-particle-per-momentum pinned ensemble",
+      "parameter_symbols": [],
+      "rejection_reason": "Excludes empty and doubly occupied Fock states at each momentum, predicting 3/5 instead of 1/3 at x=1 (Section 4).",
+      "sympy_observable_expr": "x*(2 + x)/(x**2 + 2*x + 2)"
+    },
+    {
+      "baseline_name": "Gap-forgetting zero-temperature topological constant",
+      "parameter_symbols": [],
+      "rejection_reason": "Ground-projector topological invariant forgets excitation gap and violates Y -> 0 as x -> 0+.",
+      "sympy_observable_expr": "1"
+    }
+  ],
+  "frozen_phenomenon_target": {
+    "boundary_regimes": [
+      {
+        "approaches": "0+",
+        "expected_behavior": "High-temperature or vanishing-gap cancellation between opposite-curvature bands drives normalized response Y -> 0.",
+        "expected_limit_kind": "zero",
+        "variable": "x"
+      },
+      {
+        "approaches": "+oo",
+        "expected_behavior": "Low-temperature wide-gap topological quantization limit drives Y -> 1 when gap exceeds thermal and chemical-potential scales.",
+        "expected_limit_kind": "positive_finite",
+        "variable": "x"
+      }
+    ],
+    "independent_variable": "x",
+    "macroscopic_invariants": [
+      "Symmetric monoidal additivity across independent stacked layers: K(X boxtimes Y) = K(X) + K(Y) and K(1) = 0 (Eq. 71).",
+      "Unitary basis and connection-preserving bundle gauge invariance: U-conjugation leaves thermal Gibbs expectation and Hall response invariant.",
+      "Energy-measure pairing factorization: dc response pairs Fermi-Dirac occupancy f_{beta,mu}(E) against signed curvature measure nu_X (Eq. 111).",
+      "Gap-forgetting topological obstruction: positive-temperature response cannot factor through ground-bundle projector Q(X) alone (Section 4).",
+      "Regulated transition-gap Stieltjes representation: K_{beta,mu,eta}(X) = int (g^2 + (hbar*eta)^2)^{-1} dGamma_X(g) with additive Gamma_X."
+    ],
+    "observable_signature": "Normalized finite-temperature electrical Hall response Y = sigma_H / (C * e^2 / h) (C != 0) vs thermal gap factor x = exp(beta * Delta) - 1",
+    "observable_symbol": "Y"
+  },
+  "geometry_invariants": {
+    "first_derivative_sign": "strictly_positive",
+    "onset_power_exponent": 1,
+    "second_derivative_regime": "unspecified"
+  },
+  "search_boundary_plan": {
+    "banned_domain_jargon_terms": [
+      "hall",
+      "landau",
+      "chern",
+      "berry",
+      "brillouin",
+      "fermion",
+      "electron",
+      "magnetic",
+      "cyclotron",
+      "conductance",
+      "conductivity",
+      "anyon"
+    ],
+    "max_ring1_cards": 7,
+    "max_ring2_cards": 8,
+    "max_total_raw_cards": 15,
+    "ring1_domain_foil_queries": [
+      "KMS state C*-algebraic linear response finite-temperature Kubo-Streda Hall conductivity operator algebra",
+      "finite-temperature Hall conductivity chemical potential detuning Streda orbital magnetization Fermi-Dirac curvature integral",
+      "mixed-state Uhlmann phase thermal density matrix geometric holonomy versus finite-temperature Kubo Hall response",
+      "dissipative Lindblad master equation dephasing broadening finite-temperature anomalous Hall Lehmann spectral response"
+    ],
+    "ring2_de_jargoned_motif_queries": [
+      "symmetric monoidal groupoid additive real invariant of Hermitian vector bundles equipped with connection two-jets and family parameter derivatives",
+      "non-idempotent smooth function deformation of cyclic cocycle pairing on Banach algebras versus integer homotopy class truncation",
+      "Cheeger-Simons differential characters and secondary geometric invariants on metric circle bundles with finite circle circumference",
+      "four-state grand-canonical two-channel partition function occupancy asymmetry with chemical potential offset and sigmoid inflection crossover",
+      "Cauchy-Stieltjes and Lorentzian kernel integral transform injectivity on finite signed discrete atomic measures over positive spectral gaps"
+    ]
+  },
+  "seed_paper_ids": [
+    "Categorical-Hall.tex (finite-temperature quantum Hall categorical note)"
+  ],
+  "target_id": "finite_t_categorical_hall_response",
+  "target_symbols": [
+    {
+      "domain_bounds": {
+        "max_inclusive": true,
+        "max_value": 1.0,
+        "min_inclusive": true,
+        "min_value": 0.0
+      },
+      "lean_carrier_type": "Real",
+      "physical_units": "dimensionless",
+      "role": "observable",
+      "si_dimensions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "symbol": "Y"
+    },
+    {
+      "domain_bounds": {
+        "max_inclusive": false,
+        "max_value": null,
+        "min_inclusive": true,
+        "min_value": 0.0
+      },
+      "lean_carrier_type": "Real",
+      "physical_units": "dimensionless",
+      "role": "independent",
+      "si_dimensions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "symbol": "x"
+    }
+  ]
+}

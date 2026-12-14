@@ -1,0 +1,47 @@
+{
+  "entries": [
+    {
+      "anonymized_proposal_id": "P1_anon_algebraic_m1",
+      "convergent_provenances": [],
+      "equivalence_signature": "curve:_u*(9*_u + 8)/(9*_u**2 + 18*_u + 8)",
+      "primary_provenance": {
+        "authors_short": "M. Laca and S. Neshveyev (2004)",
+        "citation_id": "doi:10.1016/j.jfa.2003.08.008 (arXiv:math/0304435)",
+        "equation_locator": "Theorem 2.1 and Section 2 quasi-free equilibrium weights",
+        "paper_title": "KMS states of quasi-free dynamics on Pimsner algebras",
+        "raw_card_id": "R1_grand_fugacity_pair",
+        "source_discipline": "Operator Algebras and Quantum Statistical Mechanics"
+      },
+      "source_ring": "ring2_broad_structural"
+    },
+    {
+      "anonymized_proposal_id": "P2_anon_algebraic_m2",
+      "convergent_provenances": [],
+      "equivalence_signature": "curve:_u/(_u + 1)",
+      "primary_provenance": {
+        "authors_short": "H. Schulz-Baldes and S. Teufel (2013)",
+        "citation_id": "doi:10.1007/s00220-012-1639-0 (arXiv:1201.4812)",
+        "equation_locator": "Theorem 2 and Section 3 grand-canonical density derivative",
+        "paper_title": "Orbital Polarization and Magnetization for Independent Particles in Disordered Media",
+        "raw_card_id": "R2_balanced_four_state",
+        "source_discipline": "Mathematical Physics and C*-Algebraic Transport"
+      },
+      "source_ring": "ring2_broad_structural"
+    },
+    {
+      "anonymized_proposal_id": "P3_anon_continuum_m3",
+      "convergent_provenances": [],
+      "equivalence_signature": "curve:_u*(64*_u**2 + 72*_u + 27)/(64*_u**3 + 144*_u**2 + 108*_u + 27)",
+      "primary_provenance": {
+        "authors_short": "J. Bellissard, A. van Elst, and H. Schulz-Baldes (1994)",
+        "citation_id": "doi:10.1063/1.530758 (arXiv:cond-mat/9411052)",
+        "equation_locator": "Section IV cyclic 2-cocycle pairing on smooth projections",
+        "paper_title": "The Noncommutative Geometry of the Quantum Hall Effect",
+        "raw_card_id": "R3_nonidempotent_thermal_defect",
+        "source_discipline": "Noncommutative Geometry and Mathematical Physics"
+      },
+      "source_ring": "ring1_domain_foil"
+    }
+  ],
+  "target_sha256": "e1c91161b45b09c3aa56162af05fce4461806d24cb6ca7d5a862a04951fec212"
+}

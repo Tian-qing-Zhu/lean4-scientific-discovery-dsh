@@ -43,18 +43,23 @@ An end-to-end **neuro-symbolic scientific discovery, multi-phenomenon theory uni
 
 ---
 
-## Featured Case Study: Categorified Finite-Temperature Hall Effect (`Expressive-Track`)
+## Featured Case Study: Expanded Categorical Hierarchy & Minimal Observable Quotients of Finite-Temperature Hall Response (`frontier` + `Expressive-Track`)
 
-Beyond the Fast-Track kinetic/isotherm benchmarks (`TwoStateBlockingIsotherm.lean` and `UnifiedKineticArrheniusFlow.lean`), this repository ships a complete **542-line, `sorry`-free Mathlib4 formalization** produced via the **`v2.4.0-hybrid` Expressive-Track**:
+Beyond the Fast-Track kinetic/isotherm benchmarks (`TwoStateBlockingIsotherm.lean` and `UnifiedKineticArrheniusFlow.lean`), this repository ships a complete end-to-end **`v2.4.0-hybrid` (`frontier` + `Expressive-Track`) mathematical physics case study** spanning **33 `HTTP 200`-verified primary papers across six mathematical frameworks**, a **$64 \times 64$ Brillouin-mesh 95-metric matrix verification suite**, a **4-page typeset monograph**, and a **542-line, `sorry`-free Mathlib4 formalization**:
 
 - **Case Study Walkthrough (English & 中文)**: [`examples/categorified_hall_effect/README.md`](examples/categorified_hall_effect/README.md)
-- **Verified Lean 4 + Mathlib4 Source**: [`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean)
+- **Full Chinese Discovery & Verification Report**: [`examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md`](examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md)
+- **4-Page Typeset Monograph (PDF & LaTeX)**: [`examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf) · [`Expanded-Categorical-Hall.tex`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.tex)
+- **92 KB Six-Framework Mathematical Monograph & 33-Source Bibliography**: [`examples/categorified_hall_effect/structures/six_frameworks_analysis.md`](examples/categorified_hall_effect/structures/six_frameworks_analysis.md) · [`verified_bibliography.md`](examples/categorified_hall_effect/structures/verified_bibliography.md)
+- **$64 \times 64$ Brillouin-Mesh Matrix Verification Suite (95/95 Passed)**: [`examples/categorified_hall_effect/checks/README.md`](examples/categorified_hall_effect/checks/README.md) · [`structural_checks.py`](examples/categorified_hall_effect/checks/structural_checks.py)
+- **Verified Lean 4 + Mathlib4 Module & Pipeline Audit Contracts**: [`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean) · [`examples/categorified_hall_effect/pipeline_artifacts/`](examples/categorified_hall_effect/pipeline_artifacts/)
 
-It demonstrates higher-order scientific autoformalization across four coupled mathematical structures under `Function.Surjective paramProj` and `#print axioms` (`{propext, Classical.choice, Quot.sound}`):
-1. **Grand-Canonical Two-Band Marginal Balance & Particle–Hole Fugacity Duality** ($z_m \mapsto z_m^{-1}$ invariance, constructive `∃!` steady state, and detuning suppression $Y(x) < \frac{x}{2+x}$ across $(\beta, z_m) \in (0, \infty)^2$);
-2. **Categorified Multi-Layer Stacking Monoid Character (`Multiset Layer →+ ℝ`) & Two No-Go Quotient Obstructions** (proving finite-temperature Hall response cannot factor through bare Chern multisets `Multiset ℤ → ℝ` nor through a single midgap scalar `ℝ → ℝ`);
-3. **Inverse Spectral & Fermi-Sweep Reconstruction via `Polynomial ℝ`** (proving Stieltjes regulator sweeps and chemical-potential Fermi sweeps uniquely reconstruct finite atomic spectral weights);
-4. **Non-Abelian $U(2)$ Gauge Frame Covariance (`Matrix (Fin 2) (Fin 2) ℂ`) & Polar-Holonomy Foil Exclusion** ($D_A H' = W\,dH\,W^\dagger$, explicit connection commutator witness $[A, H'] \neq 0$, and quadratic-vs-linear onset separation).
+Across six monoidal categories ($\mathsf{CovSys}_B \to \mathsf{Jet}^2\mathsf{Hall}_{\mathcal{A}}$, $\mathsf{C^*Dyn}_{\mathrm{KMS},\nabla}$ vs $\mathsf{C^*Morita}$, $\mathsf{Bord}_3^{\mathrm{Spin}^c}$ vs $\mathsf{Bord}_{3,\mathrm{geom}}^{U(1)}$ & $\widehat{H}^4$, $\mathsf{UMTC}_{U(1)}^\times \to \mathsf{UMTC} \to \mathcal{W}$, CPTP channels & Uhlmann mixed-state holonomy, and signed spectral measures), the case study establishes five exact structural obstructions and two **Universal Minimal Faithful Observable Quotient** theorems, and machine-verifies five coupled pillars under `Function.Surjective paramProj` and `#print axioms` (`{propext, Classical.choice, Quot.sound}`):
+1. **Grand-Canonical Two-Band Marginal Balance & Particle–Hole Fugacity Duality** ($z_m \mapsto z_m^{-1}$ invariance, constructive `∃!` steady state, linear onset slope $\frac{2 z_m}{(1+z_m)^2}$, and detuning suppression $Y(x) < \frac{x}{2+x}$ across $(\beta, z_m) \in (0, \infty)^2$);
+2. **Categorified Multi-Layer Stacking Monoid Character (`Multiset Layer →+ ℝ`) & Tier-1 / Tier-2 No-Go Quotient Obstructions** (proving finite-temperature Hall response cannot factor through bare Chern multisets `Multiset ℤ → ℝ` nor through the midgap thermal functor `ℝ → ℝ`, witnessed by exact rational detuning separation $\tfrac{5}{9}$ vs $\tfrac{684}{1265}$, gap $\tfrac{169}{11385} \neq 0$);
+3. **Non-Abelian $U(2)$ Ehresmann Probe Connection Covariance (`Matrix (Fin 2) (Fin 2) ℂ`)** ($D_A H' = W\,dH\,W^\dagger$ canceling the $-98.76\%$ naive frame-change commutator defect $[A, H'] \neq 0$ to $3.89 \times 10^{-16}$);
+4. **KMS Non-Idempotency Defect & Mixed-State Uhlmann Holonomy Exclusion** (cubic cyclic-cocycle discrepancy $\tfrac{7}{27} \neq \tfrac{1}{3}$ and quadratic-vs-linear high-temperature onset separation `uhl(x)/x -> 0`);
+5. **Universal Minimal Quotient Injectivity via `Polynomial ℝ` (`stieltjes_injective` & `fermi_sweep_injective`)** (proving frequency-regulator Stieltjes sweeps and single-temperature chemical-potential Fermi sweeps uniquely reconstruct finite signed transition-gap and band-curvature measures, forming an exact closed Středa–Xiao–Niu 1-form $\mathrm{d}M_{z,\mathrm{berry}}$).
 
 ---
 
@@ -120,14 +125,18 @@ $PY engine/scientific_lean_harness.py --verify-library
 3. **`frontier`（单现象多探针 `Probe–Compose` 双盲模式）**：种子论文单向目标锁 + 多探针双环检索与 6 道零 Token `<= 8KB` 防火墙 + 双盲分诊 + 稳态唯一性（`∃!`）与全参数锥满射（`Function.Surjective paramProj`）Lean 4 证明。
 4. **`direct`（直接现象分诊模式）**：从文字描述的宏观现象与渐近边界极限直接启动双盲分诊与形式化验证。
 
-### 高阶形式化实战案例：范畴化有限温霍尔效应与极小商结构（`Expressive-Track`）
+### 高阶形式化旗舰案例：有限温量子霍尔响应的六大数学范畴、五大阻碍与泛极小可观测商（`frontier` + `Expressive-Track`）
 
-除单现象等温线（`TwoStateBlockingIsotherm.lean`）与 13 篇论文跨区域阿伦尼乌斯动力学统一（`UnifiedKineticArrheniusFlow.lean`）外，仓库专门附带了一份由 **`v2.4.0-hybrid` 高阶数学建模轨道** 完成的 **542 行零 `sorry` 数学物理形式化案例**：
+除单现象等温线（`TwoStateBlockingIsotherm.lean`）与 13 篇论文跨区域阿伦尼乌斯动力学统一（`UnifiedKineticArrheniusFlow.lean`）外，仓库完整收录了由 **`v2.4.0-hybrid`（`frontier` 多探针双盲模式 + `Expressive-Track` 高阶命题锁定轨道）** 端到端完成的数学物理科学发现与形式化案例：
 
 - **案例完整中英双语导读**：[`examples/categorified_hall_effect/README.md`](examples/categorified_hall_effect/README.md)
-- **Lean 4 + Mathlib4 定理源码**：[`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean)
+- **中文科学发现与形式化验证总报告**：[`examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md`](examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md)
+- **4 页独立矢量排版数学专论（PDF & LaTeX）**：[`examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf) · [`Expanded-Categorical-Hall.tex`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.tex)
+- **92 KB 六大数学框架深度专论与 33 篇 `HTTP 200` 核验文献台账**：[`examples/categorified_hall_effect/structures/six_frameworks_analysis.md`](examples/categorified_hall_effect/structures/six_frameworks_analysis.md) · [`verified_bibliography.md`](examples/categorified_hall_effect/structures/verified_bibliography.md)
+- **$64 \times 64$ 布里渊网格 95 项矩阵不变量数值检验套件**：[`examples/categorified_hall_effect/checks/README.md`](examples/categorified_hall_effect/checks/README.md) · [`structural_checks.py`](examples/categorified_hall_effect/checks/structural_checks.py)
+- **542 行零 `sorry` Lean 4 + Mathlib4 理论模块与分阶段门禁契约**：[`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean) · [`examples/categorified_hall_effect/pipeline_artifacts/`](examples/categorified_hall_effect/pipeline_artifacts/)
 
-该案例在全参数正锥满射锁（`Function.Surjective paramProj`）与纯标准公理（`propext`, `Classical.choice`, `Quot.sound`）下，联合证明了巨正则双能带平衡与逸度对偶、拓扑层叠加法幺半群同态（`Multiset Layer →+ ℝ`）与两条商因子化 No-Go 阻碍定理、基于 `Polynomial ℝ` 留数消去的有限谱/Fermi 扫描唯一反演定理，以及 $2 \times 2$ 复矩阵（`Matrix (Fin 2) (Fin 2) ℂ`）酉联络协变性与极化完整体竞争机制排除。
+该案例对算子代数/非交换几何（KMS 态与循环上同调）、可逆场论与微分上同调、高阶拓扑序编织范畴（$\mathsf{UMTC}$ / Witt 群 / $\mathsf{UMTC}_{U(1)}^\times$）、Ehresmann 协变探针 2-喷流、开放通道与混合态 Uhlmann 主丛、以及有符号谱测度商等六大数学结构进行了严格比较函子分析，并在全参数正锥满射锁（`Function.Surjective paramProj`）与纯标准公理（`propext`, `Classical.choice`, `Quot.sound`）下联合证毕五大支柱：巨正则双能带平衡与逸度对偶、层叠加法幺半群特征标（`Multiset Layer →+ ℝ`）与二级失谐分裂 No-Go 定理（$\tfrac{5}{9} \neq \tfrac{684}{1265}$）、$2 \times 2$ 复矩阵 Ehresmann 联络规范协变性、KMS 非幂等缺陷与 Uhlmann 高阶起始排除，以及基于 `Polynomial ℝ` 的 Stieltjes 频域与单温 Fermi 化学势扫描泛极小可观测商唯一重构定理。
 
 ### 实时监督口令速查
 
@@ -167,8 +176,13 @@ lean4-scientific-discovery-dsh/
 │   ├── scientific_lean_harness.py  # Diagnostic parser & atomic SciDiscovery library committer
 │   └── rsi_harness_tree/           # Bounded c3/c5/c6/c7 self-improving memory & helper scripts
 ├── examples/
-│   └── categorified_hall_effect/   # 542-line Expressive-Track mathematical physics case study
-│       └── README.md               # Bilingual walkthrough of CategoricalHallMinimalQuotient.lean
+│   └── categorified_hall_effect/   # End-to-end frontier + Expressive-Track mathematical physics showcase
+│       ├── README.md               # Bilingual walkthrough of the 6 frameworks, 5 obstructions & 5 Lean pillars
+│       ├── DISCOVERY_REPORT_ZH.md  # Full Chinese scientific discovery & formal verification report
+│       ├── paper/                  # 4-page typeset monograph PDF & LaTeX source (tikz-cd functor diagram)
+│       ├── structures/             # 92 KB six-framework monograph + 33 HTTP-200 verified primary sources
+│       ├── checks/                 # 64×64 Brillouin-mesh 95-metric NumPy matrix verification suite
+│       └── pipeline_artifacts/     # Stage 0–2 locked contracts, blind triage records & 542-line Lean proof
 ├── lean_workspace/                 # Persistent `SciDiscovery` Lean 4 + Mathlib4 theory library
 │   └── SciDiscovery/
 │       ├── Theories/               # Verified single, unified & categorified Hall theories (3 modules)

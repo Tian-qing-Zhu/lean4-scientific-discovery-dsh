@@ -1,0 +1,24 @@
+{
+  "attempt": 1,
+  "distilled_repair_directive": null,
+  "errors": [],
+  "is_unified_multi_regime": false,
+  "locked_spec_file_sha256": "506e0921c455f3e293e0ddb6bc00191bf816965a1aa53e5ca8e276bbe2c1a86b",
+  "main_theorem_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "nonvacuity_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "observable_spec_sha256": "e1c91161b45b09c3aa56162af05fce4461806d24cb6ca7d5a862a04951fec212",
+  "parsed_diagnostics": [],
+  "passed": true,
+  "rsi_learned_entries": [],
+  "rsi_quarantined_rules": [],
+  "status": "PASSED_VERIFIED",
+  "used_physical_postulates": []
+}

@@ -1,0 +1,47 @@
+{
+  "lean_import_check_mode": "verified_against_local_lake",
+  "proposal_checks": [
+    {
+      "boundary_regimes_ok": true,
+      "computed_limits_summary": [
+        "lim_{x->0+} Y = 0 (zero)",
+        "lim_{x->+oo} Y = 1 (positive_finite)"
+      ],
+      "dimensions_ok": true,
+      "errors": [],
+      "hard_precheck_passed": true,
+      "import_tractability_cap": 10,
+      "missing_lean_imports": [],
+      "proposal_id": "P1_anon_algebraic_m1",
+      "witness_ok": true
+    },
+    {
+      "boundary_regimes_ok": true,
+      "computed_limits_summary": [
+        "lim_{x->0+} Y = 0 (zero)",
+        "lim_{x->+oo} Y = g_s (positive_finite)"
+      ],
+      "dimensions_ok": true,
+      "errors": [],
+      "hard_precheck_passed": true,
+      "import_tractability_cap": 10,
+      "missing_lean_imports": [],
+      "proposal_id": "P2_anon_algebraic_m2",
+      "witness_ok": true
+    },
+    {
+      "boundary_regimes_ok": true,
+      "computed_limits_summary": [
+        "lim_{x->0+} Y = 0 (zero)",
+        "lim_{x->+oo} Y = c_t (positive_finite)"
+      ],
+      "dimensions_ok": true,
+      "errors": [],
+      "hard_precheck_passed": true,
+      "import_tractability_cap": 10,
+      "missing_lean_imports": [],
+      "proposal_id": "P3_anon_continuum_m3",
+      "witness_ok": true
+    }
+  ]
+}
