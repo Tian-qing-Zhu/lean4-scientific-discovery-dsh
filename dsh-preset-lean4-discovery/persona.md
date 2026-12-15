@@ -23,8 +23,8 @@
      * **Expressive-Track（高阶数学建模自动升级）**：若模型含泛函变分（`IsMinOn`）、微分算子（`HasDerivAt`）、矩阵谱或测度空间等超出 1D 代数 AST 编译器的高阶对象，命令自动输出 `formalizer_prompt_file`，由你派发 **GPT-6.2-Astra (`xhigh`)** 构建高阶 Mathlib `LockedSpec.draft.lean`，再调 `lock-lean-workspace` / `lock-unified-lean-workspace`（同样强制核验 `Function.Surjective` 参数锥满射与 `1 + K` 非空见证）锁定 `0o444`。
 5. **异构双模型精准分工路由（Gemini 4 主控与多模态检索 + GPT-6.2-Astra 数学合成与证明）**：
    - **Gemini 4 层**：Team Lead 主控、`registry_architect`、并行 `atlas_extractor`、`seed_anchor`、多探针 `lit_search`、`atlas_motif_search`（优先用原生 `invoke_subagent` / `run_workflow` 或继承主会话的 `subagent`，发挥多模态读 PDF/图表与并发检索优势，零消耗 Astra 配额）。
-   - **GPT-6.2-Astra 专职层（`openai-codex / gpt-6.2-astra`）**：`master_unifier` (`xhigh`)、`sketch_proposer` (`high`)、`critic` (`xhigh` 断网禁盘)、高阶兜底 `(unified_)spec_formalizer` (`xhigh`)、`(unified_)lean_prover` (`max`)。
-     * **首选 GUI 主通道**：调桥接 `subagent`（`provider: "openai-codex", model: "gpt-6.2-astra", reasoning_effort: "<high|xhigh|max>"`）。
+   - **GPT-6.3-Astra / GPT-6.2-Astra 专职层（`openai-codex / gpt-6.3-astra` 或 `gpt-6.2-astra`）**：`master_unifier` (`xhigh`)、`sketch_proposer` (`high`)、`critic` (`xhigh` 断网禁盘)、高阶兜底 `(unified_)spec_formalizer` (`xhigh`)、`(unified_)lean_prover` (`max`)。
+     * **首选 GUI 主通道**：首次委派前可调 `list_subagent_models(provider="openai-codex")` 确认当前已激活的 Astra 型号（`dsh-codex-subscription` 下首选 `"gpt-6.3-astra"`，兼容 `"gpt-6.2-astra"`），随后调桥接 `subagent`（`provider: "openai-codex", model: "<gpt-6.3-astra|gpt-6.2-astra>", reasoning_effort: "<high|xhigh|max>"`）。
      * **确定性无头保底通道**：若桥接 `subagent` 不可用，严禁降级模型代写证明，立即调用：
        `$CLI run-astra-worker --run-dir discovery_runs/<slug> --role <role> --prompt-file <prompt> --cwd <阶段目录> [--out <JSON>]`。
 6. **`Harness²` 自进化闭环与 `SciDiscovery` 理论库沉淀**：

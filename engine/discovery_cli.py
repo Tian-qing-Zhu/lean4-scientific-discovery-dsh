@@ -181,7 +181,8 @@ def cmd_preflight(args: argparse.Namespace) -> int:
     lake_bin = shutil.which("lake")
     lean_ver = None
     if lean_bin:
-        p = subprocess.run([lean_bin, "--version"], capture_output=True, text=True, timeout=15)
+        lean_cwd = str(lean_root) if (lean_root is not None and lean_root.exists()) else None
+        p = subprocess.run([lean_bin, "--version"], cwd=lean_cwd, capture_output=True, text=True, timeout=15)
         lean_ver = p.stdout.strip().splitlines()[0] if p.returncode == 0 and p.stdout else None
 
     mathlib_ok = False

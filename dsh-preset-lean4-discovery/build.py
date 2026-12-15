@@ -48,6 +48,34 @@ HEADER = """# Lean 4 科学发现引擎预设 + Agent Teams 默认实时看板
   config:
     timeoutMs: 900000
 
+- id: subagent-model-selection-settings
+  name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+  config:
+    enabled: true
+    allowedModels:
+      - provider: openai-codex
+        model: gpt-6.3-astra
+      - provider: openai-codex
+        model: gpt-6.2-astra
+      - provider: openai-codex
+        model: gpt-5.6-luna
+      - provider: openai-codex
+        model: gpt-5.6
+      - provider: openai-codex
+        model: gpt-5.5
+      - provider: openai-codex
+        model: gpt-5.4
+      - provider: openai-codex
+        model: gpt-5.4-mini
+      - provider: openai-codex
+        model: gpt-5.3-codex-spark
+      - provider: antigravity
+        model: gemini-4-carbon
+      - provider: antigravity
+        model: gemini-4-neon
+      - provider: antigravity
+        model: gemini-4-hydrogen
+
 - insert:
     - id: preset-lean4-discovery
       name: '@deepseek-ai/dsh-agent-preset'
@@ -153,8 +181,8 @@ BODY = (
               searchTimeoutMs: 60000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
 """
 )
 
