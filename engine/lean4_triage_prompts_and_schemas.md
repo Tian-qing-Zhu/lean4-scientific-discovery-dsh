@@ -138,6 +138,32 @@ Return ONLY valid JSON conforming strictly to `SketchProposerOutput`.
               }
             }
           }
+        },
+        "empirical_dataset": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x_value",
+              "y_value",
+              "sigma_y"
+            ],
+            "properties": {
+              "x_value": {
+                "type": "number"
+              },
+              "y_value": {
+                "type": "number"
+              },
+              "sigma_y": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
         }
       }
     },
@@ -262,9 +288,49 @@ Return ONLY valid JSON conforming strictly to `SketchProposerOutput`.
                       "type": "boolean"
                     }
                   }
+                },
+                "symmetry_quantum_numbers": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "parity": {
+                      "type": "integer",
+                      "enum": [-1, 1]
+                    },
+                    "time_reversal": {
+                      "type": "integer",
+                      "enum": [-1, 1]
+                    },
+                    "so_d_tensor_rank": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "u1_gauge_charge": {
+                      "type": "integer",
+                      "minimum": -8,
+                      "maximum": 8
+                    },
+                    "onsager_reciprocity_parity": {
+                      "type": ["integer", "null"],
+                      "enum": [-1, 1, null]
+                    }
+                  }
                 }
               }
             }
+          },
+          "equilibrium_mode": {
+            "type": "string",
+            "enum": [
+              "unique_steady_state",
+              "variational_minima",
+              "bifurcation_manifold"
+            ]
+          },
+          "free_energy_sympy_expr": {
+            "type": ["string", "null"],
+            "maxLength": 180
           },
           "structural_postulates": {
             "type": "array",
@@ -445,6 +511,12 @@ Generated in **0 LLM tokens** by `triage_gatekeeper.run_pre_critic_checks()` and
             "items": {
               "type": "string"
             }
+          },
+          "symmetry_ok": {
+            "type": "boolean"
+          },
+          "quantitative_fit": {
+            "type": ["object", "null"]
           }
         }
       }
@@ -753,8 +825,20 @@ Instead of calling a third LLM, `triage_gatekeeper.run_decision_gate()` consumes
           "disposition_reason": {
             "type": "string",
             "maxLength": 200
+          },
+          "symmetry_ok": {
+            "type": "boolean"
+          },
+          "quantitative_fit": {
+            "type": ["object", "null"]
           }
         }
+      }
+    },
+    "rival_proposal_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
     "user_prompt_question": {

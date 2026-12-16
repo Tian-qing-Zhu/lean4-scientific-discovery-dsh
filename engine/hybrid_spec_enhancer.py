@@ -41,6 +41,7 @@ if str(HERE) not in sys.path:
 import lean4_proof_gatekeeper as pg
 import lean4_spec_compiler as sc
 import phenomenon_atlas_unifier as pau
+import physics_epistemic_engine as pee
 import triage_gatekeeper as tg
 
 
@@ -229,14 +230,40 @@ def compile_single_phenomenon_hybrid(
     audited_postulate_decls: Optional[List[str]] = None,
     spec_mode: str = "auto",
     curvature_lock: str = "auto",
+    equilibrium_mode: str = "auto",
 ) -> Dict[str, Any]:
-    """Dual-mode single-phenomenon spec compiler (`auto` | `fast` | `expressive`)."""
+    """Dual-mode single-phenomenon spec compiler (`auto` | `fast` | `expressive`) + Variational Phase-Transition Mode."""
     if spec_mode == "expressive":
         return {
             "compiled": False,
             "track": "expressive_astra_required",
             "reason": "Explicit `--spec-mode expressive` requested by caller.",
         }
+
+    eff_eq_mode = (
+        proposal.get("equilibrium_mode")
+        if equilibrium_mode == "auto"
+        else equilibrium_mode
+    ) or ("variational_minima" if proposal.get("free_energy_sympy_expr") else "unique_steady_state")
+
+    if eff_eq_mode in ("variational_minima", "bifurcation_manifold"):
+        try:
+            v_spec, v_stub = pee.compile_variational_landau_spec(proposal, frozen_target)
+            return {
+                "compiled": True,
+                "track": "deterministic_variational_v2_5_physics",
+                "equilibrium_mode": eff_eq_mode,
+                "locked_spec_lean": v_spec,
+                "candidate_stub_lean": v_stub,
+            }
+        except Exception as exc:
+            if spec_mode == "fast":
+                raise
+            return {
+                "compiled": False,
+                "track": "expressive_astra_required",
+                "reason": f"Variational/bifurcation model requires higher-order Astra formalizer ({exc}).",
+            }
 
     # Detect non-Real higher-order carrier types up front
     non_real_carriers = [
@@ -442,14 +469,8 @@ def validate_expressive_surjective_parameter_lock(spec_source: str, require_surj
     """Ensures Astra-authored Expressive `LockedSpec.lean` also enforces `Function.Surjective` parameter-cone lock."""
     if not require_surjective:
         return []
-    stripped = pg.strip_lean_comments_and_strings(spec_source)
-    errors: List[str] = []
-    if "Function.Surjective" not in stripped and "Surjective" not in stripped:
-        errors.append(
-            "Expressive v2.4+ LockedSpec.lean MUST enforce `Function.Surjective paramProj` onto a parameter "
-            "structure (`LockedParameters` / `LockedMasterParameters`) so the prover cannot collapse parameters to a single point."
-        )
-    return errors
+    audit = pee.audit_expressive_spec_fidelity(spec_source)
+    return list(audit["errors"])
 
 
 def _run_self_test() -> None:

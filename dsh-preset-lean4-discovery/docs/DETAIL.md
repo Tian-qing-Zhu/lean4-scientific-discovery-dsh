@@ -1,10 +1,18 @@
 ![Lean 4 科学发现与多现象统一引擎 Agent Teams 实时看板架构](preview.svg)
 
-## 功能概述（v2.4.0-hybrid · 双模高阶融合 + Harness² 自进化 + Gemini 主控 / Astra 证明）
+## 功能概述（v2.5.0-physics · 物理认识论升级 + 双模/变分相变命题锁定 + Harness² 自进化）
 
-本组合包向 DeepSeek Harness 注册 **「Lean4 科学发现」（`lean4-discovery`，v2.4.0）** 专职智能体预设，并为新会话自动开启 **Agent Teams 原生共享任务板**（`defaultEnabled: true`）与 15 分钟 `bash-sandbox` 编译预算。
+本组合包向 DeepSeek Harness 注册 **「Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)」（`lean4-discovery`，v2.5.0）** 专职智能体预设，并为新会话自动开启 **Agent Teams 原生共享任务板**（`defaultEnabled: true`）与 15 分钟 `bash-sandbox` 编译预算。
 
-### 1. `v2.4.0-hybrid` 四大核心升级
+### 0. `v2.5.0-physics` 物理认识论五大新增防线（`engine/physics_epistemic_engine.py`）
+
+1. **物理对称性群与 Onsager–Casimir 倒易门禁**：在 7D SI 标量量纲之外检验空间反演（$\mathcal{P}$）、时间反演（$\mathcal{T}$）、$\mathrm{SO}(d)$ 张量阶、$\mathrm{U}(1)$ 规范荷守恒及输运系数 Onsager–Casimir 倒易关系（$O(-\mathbf{B}, -\mathbf{M}) = \eta_{\mathrm{Ons}}\, O(\mathbf{B}, \mathbf{M})$）。
+2. **实验误差棒定量似然、BIC/Laplace 贝叶斯证据与 Fisher 可辨识性**：对原始实验数据 $(x_i, y_i \pm \sigma_i)$ 执行纯 Python+SymPy 多起点对数参数化 Levenberg–Marquardt 拟合，计算 $\chi^2/\mathrm{dof}$、BIC、Laplace $\ln Z$ 及对数坐标 Fisher 信息矩阵特征值条件数，精准区分交叉区函数族（如 $\frac{x}{1+x}$ vs $\tanh x$ vs $1-e^{-x}$）并拦截病态不可辨识参数乘积。
+3. **`IsLocalMin` 变分自由能相变与自发对称性破缺轨道 + 非微扰本性奇点极限**：支持从光滑 Landau–Ginzburg 自由能 $\mathcal{F}(p, x, y)$ 零 Token 编译 Mathlib `IsLocalMin` 命题（解锁一级/二级相变、双稳态与破缺共存分支 $y_1 \neq y_2$），并支持 Arrhenius/Kondo/WKB 本性奇点 $e^{-C/x^\gamma}$ 与先求解后取极限的奇异摄动校验。
+4. **反常实验隐藏变量触发器（替代盲目多数票隔离）**：对违背多数共识的单篇反常文献识别 Kondo 单调性反转、协同拐点涌现、零电阻/超流跌落、临界指数漂移等结构化特征，输出 `anomaly_hidden_variable_triggers` 并支持 `--anomaly-policy promote_hidden_variable` 升格进核心基底。
+5. **竞争理论「判决性实验（Crucial Experiment）」Lean 4 分离定理自动编译**：对两个存活竞争机制自动搜索消除尺度参数的半饱和归一化交叉探针 $R_{\lambda^*} = q(\lambda^* x_{1/2})/q_{\max}$，生成并经 `lake env lean` + `#print axioms` 核验全参数正锥不相交定理 `crucial_experiment_disjoint` 及 $2\sigma/5\sigma$ 实验精度指标；同时对 Expressive-Track `LockedSpec.lean` 执行连续分析 vs 有限集代理语义保真审计（`fidelity_grade`）。
+
+### 1. `v2.4+` 原有四大基础支柱
 
 1. **双模分层 Stage 1.5 命题锁定（`compile-and-lock-spec --spec-mode auto`）**：
    - **Fast-Track（`0` Token 确定性增强编译）**：对初等代数与动力学主方程直接毫秒级生成 `LockedSpec.lean`（`0o444`），不仅保留 `v2.4` 的 **`Function.Surjective paramProj` 全参数锥防退化锁**，还额外补齐了**多区域 `LockedMasterPostulate` 主方程切片耦合锁**（封死分段凑函数漏洞）、**分数阶 `Real.rpow` 起始幂律**以及**二阶曲率 / S 型拐点约束**。

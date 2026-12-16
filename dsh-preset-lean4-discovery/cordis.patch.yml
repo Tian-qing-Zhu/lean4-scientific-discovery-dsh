@@ -45,14 +45,14 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: lean4-discovery
-        name: Lean4 科学发现
-        description: v2.4.0-hybrid Gemini主控+Astra证明：多现象图谱统一 + 双模命题编译(主方程耦合+满射锁) + Harness²自进化与SciDiscovery回归库
+        name: Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)
+        description: v2.5.0-physics 物理认识论升级：P/T/Onsager 对称性门禁 + 误差棒 BIC/Fisher 可辨识性 + IsLocalMin 变分相变 + 隐藏变量反常触发 + 判决性实验 Lean 4 分离定理
         order: 25
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: !!js process.getBuiltinModule('node:fs').readFileSync(new URL('./persona.md', baseUrl), 'utf8').trim().replaceAll('{{REPO_ROOT}}', process.getBuiltinModule('node:path').resolve(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:url').fileURLToPath(baseUrl)), '..'))
+              prefix: !!js "(() => { const fs = process.getBuiltinModule('node:fs'); const path = process.getBuiltinModule('node:path'); const url = process.getBuiltinModule('node:url'); const baseDir = path.dirname(url.fileURLToPath(baseUrl)); const pkg = ctx.get('pluginPackages')?.packageOf('@local/dsh-lean4-scientific-discovery', baseUrl); const candidates = [pkg?.manifestPath ? path.dirname(pkg.manifestPath) : null, path.join(baseDir, 'node_modules', '@local', 'dsh-lean4-scientific-discovery'), baseDir].filter(Boolean); const found = candidates.find((d) => fs.existsSync(path.join(d, 'persona.md'))); if (!found) throw new Error('Cannot locate persona.md for @local/dsh-lean4-scientific-discovery'); const presetDir = fs.realpathSync(found); const repoRoot = path.resolve(presetDir, '..'); return fs.readFileSync(path.join(presetDir, 'persona.md'), 'utf8').trim().replaceAll('{{REPO_ROOT}}', repoRoot); })()"
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -79,9 +79,6 @@
             name: '@deepseek-ai/dsh-tool-schedule'
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
-            config:
-              customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: command-goal

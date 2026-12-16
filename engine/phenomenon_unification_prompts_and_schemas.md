@@ -138,6 +138,34 @@ Return ONLY valid JSON conforming strictly to `LocalPhenomenonRecord`.
                 "type": "boolean"
               }
             }
+          },
+          "symmetry_quantum_numbers": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parity": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "time_reversal": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "so_d_tensor_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "u1_gauge_charge": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "onsager_reciprocity_parity": {
+                "type": ["integer", "null"],
+                "enum": [-1, 1, null]
+              }
+            }
           }
         }
       }
@@ -264,6 +292,9 @@ Return ONLY valid JSON conforming strictly to `LocalPhenomenonRecord`.
             "number",
             "null"
           ]
+        },
+        "essential_singularity_onset": {
+          "type": "boolean"
         }
       }
     },
@@ -404,6 +435,60 @@ Return ONLY valid JSON conforming strictly to `LocalPhenomenonRecord`.
                 "type": "boolean"
               }
             }
+          },
+          "symmetry_quantum_numbers": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parity": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "time_reversal": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "so_d_tensor_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "u1_gauge_charge": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "onsager_reciprocity_parity": {
+                "type": ["integer", "null"],
+                "enum": [-1, 1, null]
+              }
+            }
+          }
+        }
+      }
+    },
+    "empirical_dataset": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "x_value",
+          "y_value",
+          "sigma_y"
+        ],
+        "properties": {
+          "x_value": {
+            "type": "number"
+          },
+          "y_value": {
+            "type": "number"
+          },
+          "sigma_y": {
+            "type": "number",
+            "exclusiveMinimum": 0
           }
         }
       }
@@ -523,7 +608,8 @@ Emitted in **0 LLM tokens** (`<= 6,144` UTF-8 bytes) by `phenomenon_atlas_unifie
             "enum": [
               "maximal_parent",
               "core_medoid",
-              "boundary_counterexample"
+              "boundary_counterexample",
+              "promoted_anomaly"
             ]
           },
           "support_weight": {
@@ -576,6 +662,35 @@ Emitted in **0 LLM tokens** (`<= 6,144` UTF-8 bytes) by `phenomenon_atlas_unifie
                   "number",
                   "null"
                 ]
+              },
+              "essential_singularity_onset": {
+                "type": "boolean"
+              }
+            }
+          },
+          "empirical_dataset": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x_value",
+                "y_value",
+                "sigma_y"
+              ],
+              "properties": {
+                "x_value": {
+                  "type": "number"
+                },
+                "y_value": {
+                  "type": "number"
+                },
+                "sigma_y": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
               }
             }
           },
@@ -659,6 +774,39 @@ Emitted in **0 LLM tokens** (`<= 6,144` UTF-8 bytes) by `phenomenon_atlas_unifie
           "reason": {
             "type": "string",
             "maxLength": 160
+          }
+        }
+      }
+    },
+    "anomaly_hidden_variable_triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phenomenon_id",
+          "anomaly_kind",
+          "candidate_hidden_variables",
+          "hypothesis_prompt"
+        ],
+        "properties": {
+          "phenomenon_id": {
+            "type": "string"
+          },
+          "anomaly_kind": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "candidate_hidden_variables": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "hypothesis_prompt": {
+            "type": "string",
+            "maxLength": 180
           }
         }
       }
@@ -825,9 +973,49 @@ Return ONLY valid JSON conforming strictly to `MasterUnificationProposalBatch`.
                       "type": "boolean"
                     }
                   }
+                },
+                "symmetry_quantum_numbers": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "parity": {
+                      "type": "integer",
+                      "enum": [-1, 1]
+                    },
+                    "time_reversal": {
+                      "type": "integer",
+                      "enum": [-1, 1]
+                    },
+                    "so_d_tensor_rank": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "u1_gauge_charge": {
+                      "type": "integer",
+                      "minimum": -8,
+                      "maximum": 8
+                    },
+                    "onsager_reciprocity_parity": {
+                      "type": ["integer", "null"],
+                      "enum": [-1, 1, null]
+                    }
+                  }
                 }
               }
             }
+          },
+          "equilibrium_mode": {
+            "type": "string",
+            "enum": [
+              "unique_steady_state",
+              "variational_minima",
+              "bifurcation_manifold"
+            ]
+          },
+          "free_energy_sympy_expr": {
+            "type": ["string", "null"],
+            "maxLength": 180
           },
           "master_postulates": {
             "type": "array",
@@ -895,7 +1083,9 @@ Return ONLY valid JSON conforming strictly to `MasterUnificationProposalBatch`.
                   "enum": [
                     "full_domain",
                     "onset_zero_plus",
-                    "ceiling_plus_oo"
+                    "ceiling_plus_oo",
+                    "singular_limit_zero_plus",
+                    "essential_singularity_zero_plus"
                   ]
                 },
                 "substitutions": {
@@ -1057,8 +1247,23 @@ Return ONLY valid JSON conforming strictly to `MasterUnificationProposalBatch`.
           "disposition_reason": {
             "type": "string",
             "maxLength": 220
+          },
+          "symmetry_ok": {
+            "type": "boolean"
+          },
+          "quantitative_fit": {
+            "type": ["object", "null"]
+          },
+          "physics_epistemic_score": {
+            "type": "number"
           }
         }
+      }
+    },
+    "rival_formulation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
     "unified_lean4_handoff_contract": {

@@ -1,15 +1,17 @@
 {
   "name": "@local/dsh-lean4-scientific-discovery",
-  "version": "2.4.0",
-  "description": "v2.4.0-hybrid Scientific Discovery, Multi-Phenomenon Unification & Harness²-RSI Engine (Gemini 4 Lead + GPT-6.2-Astra Prover + Dual-Mode Spec Compiler + SciDiscovery Lean 4 Library)",
+  "version": "2.5.0",
+  "description": "v2.5.0-physics Scientific Discovery, Physics-Epistemic Unification & Harness²-RSI Engine (Gemini 4 Lead + GPT-6.2-Astra Prover + P/T/Onsager Symmetry + BIC/Fisher Likelihood + Variational Phase Transitions + Crucial-Experiment Lean 4 Theorems)",
   "private": true,
   "type": "module",
   "engines": {
     "dsh": ">=0.2.2-rc.1 <0.4.0-0"
   },
   "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
     "cordis.patch.yml",

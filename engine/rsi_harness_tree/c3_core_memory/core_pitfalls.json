@@ -8,8 +8,8 @@
       "trigger_pattern": "Filter.tendsto_const_nhds",
       "fix_guidance": "Use root `tendsto_const_nhds` in Mathlib v4.36 (not `Filter.tendsto_const_nhds`).",
       "pinned": true,
-      "retrievals": 4,
-      "passes_after_retrieval": 4,
+      "retrievals": 5,
+      "passes_after_retrieval": 5,
       "quarantined": false
     },
     {

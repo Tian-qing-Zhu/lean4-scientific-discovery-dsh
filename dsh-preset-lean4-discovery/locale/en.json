@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lean 4 Scientific Discovery & Harness²-RSI Engine (v2.4.0-hybrid)",
-    "description": "Hybrid Gemini-4 Lead + GPT-6.2-Astra Prover with Dual-Mode Stage 1.5 Spec Compiler (Master-Postulate Coupling + Surjective Parameter Cone + Higher-Order Astra Fallback), Harness² RSI & SciDiscovery Library.",
+    "title": "Lean 4 Scientific Discovery & Physics-Epistemic Engine (v2.5.0-physics)",
+    "description": "Hybrid Gemini-4 Lead + GPT-6.2-Astra Prover with P/T/Onsager Symmetry Gate, Error-Bar BIC/Laplace Likelihood & Fisher Identifiability, IsLocalMin Variational Phase Transitions, Anomaly Hidden-Variable Triggers, and Crucial-Experiment Lean 4 Separation Theorems.",
     "detail": "docs/DETAIL.md"
   }
 }

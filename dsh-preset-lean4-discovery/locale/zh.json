@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lean 4 科学发现与自进化理论引擎 (v2.4.0-hybrid · Gemini 主控 + Astra 证明)",
-    "description": "融合 v2.4 Harness² 自进化记忆树 (c3/c5/c6/c7)、双模高阶命题编译器（主方程耦合锁 + 满射参数锥 + Astra 高阶算子兜底）与持久化 SciDiscovery Lean 4 回归理论库，默认开启 Agent Teams 实时看板。",
+    "title": "Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)",
+    "description": "v2.5.0-physics 物理认识论升级：P/T/Onsager 对称性门禁、误差棒 BIC/Laplace 似然与 Fisher 可辨识性、IsLocalMin 变分相变与多稳态、反常实验隐藏变量触发、判决性实验 Lean 4 分离定理与 SciDiscovery 回归理论库。",
     "detail": "docs/DETAIL.md"
   }
 }

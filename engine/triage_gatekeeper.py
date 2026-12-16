@@ -337,13 +337,57 @@ def run_pre_critic_checks(
         if missing_imports:
             errors.append(f"Unverified/missing Lean imports (caps tractability<=4): {missing_imports}")
 
-        hard_passed = dimensions_ok and witness_ok and (boundary_regimes_ok is not False)
+        # 5. v2.5 Physics Symmetry Group (P, T, SO(d), U(1), Onsager-Casimir) & Quantitative Likelihood/Fisher
+        import physics_epistemic_engine as pee
+
+        dissipative_prop = prop.get("structural_class") in (
+            "ode_or_kinetic_steady_state",
+            "stochastic_or_master_equation",
+        )
+        sym_rep = pee.verify_postulates_symmetry(
+            parsed_postulates,
+            prop["state_and_parameters"],
+            sym_map,
+            dissipative_sector=dissipative_prop,
+            solved_observable=solved_obs_expr if eqs and obs_name in sym_map and indep_name in sym_map else None,
+            observable_symbol=obs_name,
+        )
+        symmetry_ok = bool(sym_rep["symmetry_ok"])
+        if not symmetry_ok:
+            errors.extend(sym_rep["errors"])
+
+        quant_fit: Optional[Dict[str, Any]] = None
+        emp_data = target.get("empirical_dataset") or []
+        if emp_data and eqs and obs_name in sym_map and indep_name in sym_map and solved_obs_expr is not None:
+            quant_fit = pee.evaluate_quantitative_likelihood_and_fisher(
+                solved_observable=solved_obs_expr,
+                ctrl_sym=sym_map[indep_name],
+                param_metas=[m for m in prop["state_and_parameters"] if m.get("role") == "fixed_parameter"],
+                sym_map=sym_map,
+                dataset=emp_data,
+                initial_witness=w_dict if witness_ok else None,
+            )
+            if quant_fit.get("evaluated") and not quant_fit.get("quantitatively_consistent", True):
+                if not quant_fit.get("identifiable", True):
+                    errors.append(
+                        f"Quantitative Fisher unidentifiability (cond={quant_fit.get('fisher_condition_number')}, "
+                        f"rank={quant_fit.get('effective_parameter_rank')}/{quant_fit.get('num_parameters')})."
+                    )
+                else:
+                    errors.append(
+                        f"Quantitative empirical fit falsified (chi2/dof={quant_fit.get('chi2_dof')}, BIC={quant_fit.get('bic')})."
+                    )
+
+        quant_ok = True if quant_fit is None else bool(quant_fit.get("quantitatively_consistent", True))
+        hard_passed = dimensions_ok and witness_ok and (boundary_regimes_ok is not False) and symmetry_ok and quant_ok
         proposal_checks.append(
             {
                 "proposal_id": pid,
                 "dimensions_ok": dimensions_ok,
                 "witness_ok": witness_ok,
                 "boundary_regimes_ok": boundary_regimes_ok,
+                "symmetry_ok": symmetry_ok,
+                "quantitative_fit": quant_fit,
                 "hard_precheck_passed": hard_passed,
                 "import_tractability_cap": cap,
                 "missing_lean_imports": missing_imports,
@@ -413,6 +457,8 @@ def run_decision_gate(
                 "disqualified": disq,
                 "composite_score": comp,
                 "disposition_reason": disp,
+                "symmetry_ok": bool(pre.get("symmetry_ok", True)),
+                "quantitative_fit": pre.get("quantitative_fit"),
             }
         )
         if not disq:

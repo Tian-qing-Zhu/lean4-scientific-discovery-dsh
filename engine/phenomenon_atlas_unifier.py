@@ -364,6 +364,7 @@ def compile_atlas_basis(
     atlas_dir: Path,
     consensus_conflict_min_weight: int = 3,
     max_basis_bytes: int = MAX_BASIS_UTF8_BYTES,
+    anomaly_policy: str = "trigger_only",
 ) -> Dict[str, Any]:
     """Compresses all K entries in `phenomenon_atlas.jsonl` into a `<= 6,144`-byte basis at 0 tokens."""
     _, schemas = load_unification_prompts_and_schemas()
@@ -413,7 +414,11 @@ def compile_atlas_basis(
         )
         condition_buckets.setdefault(cond_key, []).append((g_key, members))
 
+    import physics_epistemic_engine as pee
+
     quarantined: List[Dict[str, str]] = []
+    anomaly_triggers: List[Dict[str, Any]] = []
+    promoted_anomaly_ids: Set[str] = set()
     surviving_groups: List[List[Dict[str, Any]]] = []
 
     for _cond_key, bucket in condition_buckets.items():
@@ -424,15 +429,29 @@ def compile_atlas_basis(
         for _g_key, members in bucket:
             if max_w >= consensus_conflict_min_weight and len(members) == 1 and members is not consensus_members:
                 cand_rec = members[0]["record"]
-                quarantined.append(
-                    {
-                        "phenomenon_id": cand_rec["phenomenon_id"],
-                        "reason": (
-                            f"Singleton conflicts with weight-{max_w} consensus '{cons_rec['regime_title']}' "
-                            f"under identical conditions {cons_rec['fixed_conditions']}."
-                        )[:160],
-                    }
-                )
+                anom = pee.classify_physical_anomaly(cons_rec, cand_rec)
+                if anom["structured"] and anomaly_policy in ("trigger_only", "promote_hidden_variable"):
+                    anomaly_triggers.append(
+                        {
+                            "phenomenon_id": cand_rec["phenomenon_id"],
+                            "anomaly_kind": anom["anomaly_kind"],
+                            "candidate_hidden_variables": anom["candidate_hidden_variables"],
+                            "hypothesis_prompt": anom["hypothesis_prompt"],
+                        }
+                    )
+                if anom["structured"] and anomaly_policy == "promote_hidden_variable":
+                    promoted_anomaly_ids.add(cand_rec["phenomenon_id"])
+                    surviving_groups.append(members)
+                else:
+                    quarantined.append(
+                        {
+                            "phenomenon_id": cand_rec["phenomenon_id"],
+                            "reason": (
+                                f"Singleton conflicts with weight-{max_w} consensus '{cons_rec['regime_title']}' "
+                                f"under identical conditions {cons_rec['fixed_conditions']}."
+                            )[:160],
+                        }
+                    )
             else:
                 surviving_groups.append(members)
 
@@ -453,22 +472,23 @@ def compile_atlas_basis(
         medoid = members[0]["record"]
         short_slug = re.sub(r"[^a-z0-9]+", "_", medoid["operator_time_class"].lower()).strip("_")[:14]
         cid = f"C{idx}_{short_slug}"
-        prelim_clusters.append(
-            {
-                "cluster_id": cid,
-                "basis_role": "core_medoid",
-                "support_weight": len(members),
-                "medoid_regime_title": medoid["regime_title"],
-                "primary_observable": medoid["primary_observable"],
-                "primary_control_variable": medoid["primary_control_variable"],
-                "varied_variables": sorted(set(medoid["varied_variables"])),
-                "operator_time_class": medoid["operator_time_class"],
-                "conservation_geometry_class": medoid["conservation_geometry_class"],
-                "canonical_curve_signature": members[0]["canonical_curve_signature"][:160],
-                "geometry_invariants": medoid["geometry_invariants"],
-                "boundary_regimes": medoid["boundary_regimes"],
-            }
-        )
+        cl_entry: Dict[str, Any] = {
+            "cluster_id": cid,
+            "basis_role": "promoted_anomaly" if medoid["phenomenon_id"] in promoted_anomaly_ids else "core_medoid",
+            "support_weight": len(members),
+            "medoid_regime_title": medoid["regime_title"],
+            "primary_observable": medoid["primary_observable"],
+            "primary_control_variable": medoid["primary_control_variable"],
+            "varied_variables": sorted(set(medoid["varied_variables"])),
+            "operator_time_class": medoid["operator_time_class"],
+            "conservation_geometry_class": medoid["conservation_geometry_class"],
+            "canonical_curve_signature": members[0]["canonical_curve_signature"][:160],
+            "geometry_invariants": medoid["geometry_invariants"],
+            "boundary_regimes": medoid["boundary_regimes"],
+        }
+        if medoid.get("empirical_dataset"):
+            cl_entry["empirical_dataset"] = list(medoid["empirical_dataset"])[:12]
+        prelim_clusters.append(cl_entry)
         provenance_map[cid] = [
             {
                 "phenomenon_id": m["record"]["phenomenon_id"],
@@ -581,6 +601,8 @@ def compile_atlas_basis(
     top_medoid_curv = prelim_clusters[0]["geometry_invariants"]["second_derivative_regime"]
     for c in prelim_clusters:
         cid = c["cluster_id"]
+        if c["basis_role"] == "promoted_anomaly":
+            continue
         if cid in has_incoming and cid not in has_outgoing:
             c["basis_role"] = "maximal_parent"
         elif (
@@ -591,8 +613,8 @@ def compile_atlas_basis(
         else:
             c["basis_role"] = "core_medoid"
 
-    # Prioritize spanning basis: maximal_parent & boundary_counterexample & high-weight core_medoids (max 8)
-    role_priority = {"maximal_parent": 2, "boundary_counterexample": 1, "core_medoid": 0}
+    # Prioritize spanning basis: maximal_parent & promoted_anomaly & boundary_counterexample & high-weight core_medoids (max 8)
+    role_priority = {"maximal_parent": 3, "promoted_anomaly": 2, "boundary_counterexample": 1, "core_medoid": 0}
     selected = sorted(
         prelim_clusters,
         key=lambda c: (role_priority[c["basis_role"]], c["support_weight"]),
@@ -619,8 +641,15 @@ def compile_atlas_basis(
         "quarantined_anomalies": quarantined,
         "basis_utf8_bytes": 1,
     }
+    if anomaly_triggers:
+        basis["anomaly_hidden_variable_triggers"] = anomaly_triggers[:4]
 
     basis_bytes = len(lbf.canonical_json_bytes(basis))
+    if basis_bytes > max_basis_bytes:
+        for cl_trim in basis["spanning_clusters"]:
+            if "empirical_dataset" in cl_trim and len(cl_trim["empirical_dataset"]) > 6:
+                cl_trim["empirical_dataset"] = cl_trim["empirical_dataset"][:6]
+        basis_bytes = len(lbf.canonical_json_bytes(basis))
     while basis_bytes > max_basis_bytes and len(basis["spanning_clusters"]) > 2:
         dropped = basis["spanning_clusters"].pop()
         d_id = dropped["cluster_id"]
@@ -748,6 +777,20 @@ def _verify_single_regime_specialization(
     solved_obs = lbf.solve_observable_role_safe(
         obs_sym, state_syms, specialized_postulates, w_map, active_sym_map
     )
+    import physics_epistemic_engine as pee
+
+    asym_mode = spec["asymptotic_regime"]
+    if asym_mode == "singular_limit_zero_plus":
+        zero_subs = [(s_sym, a_expr) for s_sym, a_expr in subs_expr_map.items() if a_expr == 0]
+        reg_subs = {s_sym: a_expr for s_sym, a_expr in subs_expr_map.items() if a_expr != 0}
+        if zero_subs:
+            sing_solved = pee.solve_singular_perturbation_limit(
+                obs_sym, state_syms, parsed_master_postulates, zero_subs, reg_subs, w_map, active_sym_map
+            )
+            if sing_solved is not None:
+                solved_obs = sing_solved
+        asym_mode = "full_domain"
+
     if solved_obs is None:
         return f"Could not uniquely solve specialized postulates for observable '{obs_name}'."
 
@@ -757,8 +800,16 @@ def _verify_single_regime_specialization(
     probe_subs = lbf._build_parameter_probe_map(fixed_metas, active_sym_map)
     probed_expr = sp.simplify(solved_obs.subs(probe_subs))
 
+    if asym_mode == "essential_singularity_zero_plus" or bool(
+        cluster["geometry_invariants"].get("essential_singularity_onset")
+    ):
+        ess_ok, ess_err, _ = pee.verify_essential_singularity_onset(probed_expr, ctrl_sym)
+        if not ess_ok:
+            return ess_err or f"Failed essential-singularity onset check as {ctrl_name} -> 0+."
+        if asym_mode == "essential_singularity_zero_plus":
+            return None
+
     # Special handling for dynamical relaxation clusters (`dq_dt` vs `q` dissipative stability)
-    asym_mode = spec["asymptotic_regime"]
     if asym_mode == "onset_zero_plus":
         lead = lbf._leading_power_term_at_zero(probed_expr, ctrl_sym)
         if lead is None:
@@ -879,19 +930,38 @@ def evaluate_unified_formulations(
                 dimensions_ok = False
                 failed_notes.append(f"Postulate {idx} parse/unit error: {exc}")
 
+        import physics_epistemic_engine as pee
+
+        dissipative_cand = cand["formulation_paradigm"] in (
+            "dissipative_gradient_flow_ode",
+            "stochastic_master_equation",
+        )
+        sym_audit = pee.verify_postulates_symmetry(
+            parsed_postulates,
+            all_metas,
+            sym_map,
+            dissipative_sector=dissipative_cand,
+        )
+        symmetry_ok = bool(sym_audit["symmetry_ok"])
+        if not symmetry_ok:
+            failed_notes.extend(sym_audit["errors"])
+
         # 2. Verify every claimed regime specialization
         verified_cids: List[str] = []
         seen_cids: Set[str] = set()
         extra_sub_constraints = 0
+        cluster_quant_fits: Dict[str, Dict[str, Any]] = {}
+        quant_disq_note: Optional[str] = None
 
-        if dimensions_ok and not patchwork_detected:
+        if dimensions_ok and symmetry_ok and not patchwork_detected:
             for spec in cand["regime_specializations"]:
                 cid = spec["cluster_id"]
                 if cid in seen_cids or cid not in cluster_by_id:
                     continue
                 seen_cids.add(cid)
+                cl_obj = cluster_by_id[cid]
                 err = _verify_single_regime_specialization(
-                    cluster_by_id[cid],
+                    cl_obj,
                     spec,
                     parsed_postulates,
                     all_metas,
@@ -901,6 +971,43 @@ def evaluate_unified_formulations(
                 if err is None:
                     verified_cids.append(cid)
                     extra_sub_constraints += len(spec["substitutions"])
+                    if cl_obj.get("empirical_dataset"):
+                        subs_map = {
+                            sym_map[si["target_symbol"]]: tg._parse_expr(si["assigned_sympy_expr"], sym_map)
+                            for si in spec["substitutions"]
+                            if si["target_symbol"] in sym_map
+                        }
+                        sp_posts = [
+                            (sp.simplify(l.xreplace(subs_map)), r, sp.simplify(rh.xreplace(subs_map)))
+                            for l, r, rh in parsed_postulates
+                            if not (sp.simplify(l.xreplace(subs_map)) == sp.simplify(rh.xreplace(subs_map)) and r == "==")
+                        ]
+                        obs_s = sym_map[cl_obj["primary_observable"]]
+                        ctrl_s = sym_map[cl_obj["primary_control_variable"]]
+                        st_s = [
+                            sym_map[m["symbol"]]
+                            for m in all_metas
+                            if m["role"] == "state_variable"
+                            and m["symbol"] not in (obs_s.name, ctrl_s.name)
+                            and sym_map[m["symbol"]] not in subs_map
+                        ]
+                        w_m = {w["symbol"]: float(w["value"]) for w in spec.get("regime_witness", [])}
+                        s_obs = lbf.solve_observable_role_safe(obs_s, st_s, sp_posts, w_m, sym_map)
+                        if s_obs is not None:
+                            qfit = pee.evaluate_quantitative_likelihood_and_fisher(
+                                solved_observable=s_obs,
+                                ctrl_sym=ctrl_s,
+                                param_metas=[m for m in all_metas if m["role"] == "fixed_parameter"],
+                                sym_map=sym_map,
+                                dataset=cl_obj["empirical_dataset"],
+                                initial_witness=w_m,
+                            )
+                            cluster_quant_fits[cid] = qfit
+                            if qfit.get("evaluated") and not qfit.get("quantitatively_consistent", True):
+                                quant_disq_note = (
+                                    f"{cid} failed quantitative/Fisher audit "
+                                    f"(chi2/dof={qfit.get('chi2_dof')}, identifiable={qfit.get('identifiable')})."
+                                )
                 else:
                     failed_notes.append(f"{cid}: {err}")
 
@@ -918,11 +1025,33 @@ def evaluate_unified_formulations(
         mdl_gain = round(weighted_inv / max(1.0, dl_cost), 3)
         cov_ratio = round(len(verified_cids) / float(max(1, total_clusters)), 3)
 
+        quant_summary: Optional[Dict[str, Any]] = None
+        epistemic_score = mdl_gain
+        if cluster_quant_fits:
+            agg_bic = round(sum(float(q.get("bic", 0.0)) for q in cluster_quant_fits.values()), 4)
+            agg_laplace = round(sum(float(q.get("laplace_log_evidence", 0.0)) for q in cluster_quant_fits.values()), 4)
+            max_chi2_dof = round(max(float(q.get("chi2_dof", 0.0)) for q in cluster_quant_fits.values()), 4)
+            all_ident = all(bool(q.get("identifiable", True)) for q in cluster_quant_fits.values())
+            quant_summary = {
+                "clusters_fitted": list(cluster_quant_fits.keys()),
+                "max_chi2_dof": max_chi2_dof,
+                "aggregate_bic": agg_bic,
+                "aggregate_laplace_log_evidence": agg_laplace,
+                "all_identifiable": all_ident,
+                "per_cluster": cluster_quant_fits,
+            }
+            # Combine structural UnificationGain with quantitative Laplace evidence
+            epistemic_score = round(mdl_gain + 0.05 * max(-20.0, min(40.0, agg_laplace)), 3)
+
         disq_reasons: List[str] = []
         if patchwork_detected:
             disq_reasons.append("Disqualified for piecewise patchwork operator.")
         if not dimensions_ok:
             disq_reasons.append("Master postulates failed 7D SI dimensional check.")
+        if not symmetry_ok:
+            disq_reasons.append("Master postulates violated (P, T, SO(d), U(1)) or Onsager-Casimir symmetry.")
+        if quant_disq_note is not None:
+            disq_reasons.append(quant_disq_note)
         if cov_ratio < min_coverage_ratio:
             disq_reasons.append(
                 f"Coverage {cov_ratio:.2f} below required {min_coverage_ratio:.2f} ({len(verified_cids)}/{total_clusters} clusters)."
@@ -941,6 +1070,9 @@ def evaluate_unified_formulations(
                 "formulation_id": fid,
                 "formulation_paradigm": cand["formulation_paradigm"],
                 "dimensions_ok": dimensions_ok,
+                "symmetry_ok": symmetry_ok,
+                "quantitative_fit": quant_summary,
+                "physics_epistemic_score": epistemic_score,
                 "verified_cluster_ids": verified_cids,
                 "failed_cluster_notes": failed_notes,
                 "weighted_invariants_explained": weighted_inv,
@@ -953,7 +1085,12 @@ def evaluate_unified_formulations(
         )
 
     ranked_results.sort(
-        key=lambda r: (not r["disqualified"], r["cluster_coverage_ratio"], r["mdl_unification_gain"]),
+        key=lambda r: (
+            not r["disqualified"],
+            r["cluster_coverage_ratio"],
+            r.get("physics_epistemic_score", r["mdl_unification_gain"]),
+            r["mdl_unification_gain"],
+        ),
         reverse=True,
     )
 
@@ -981,11 +1118,13 @@ def evaluate_unified_formulations(
             f"{p['sympy_lhs']} {p['relation']} {p['sympy_rhs']}" for p in win_cand["master_postulates"]
         )[:420]
         missing_imps, _, _ = tg._verify_lean_imports(win_cand["expected_lean_imports"], None)
+        rival_ids = [r["formulation_id"] for r in ranked_results[1:] if not r["disqualified"]]
         packet = {
             "atlas_snapshot_sha256": basis["atlas_snapshot_sha256"],
             "unification_action": "PROMOTE_UNIFIED_THEORY_TO_LEAN4",
             "selected_formulation_id": top["formulation_id"],
             "ranked_formulations": ranked_results,
+            "rival_formulation_ids": rival_ids,
             "unified_lean4_handoff_contract": {
                 "winning_formulation_id": top["formulation_id"],
                 "formulation_paradigm": top["formulation_paradigm"],

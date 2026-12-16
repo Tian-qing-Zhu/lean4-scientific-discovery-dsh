@@ -60,6 +60,7 @@ IMMUTABLE_TCB_FILES: Tuple[str, ...] = (
     "triage_gatekeeper.py",
     "lean4_spec_compiler.py",
     "lean4_proof_gatekeeper.py",
+    "physics_epistemic_engine.py",
 )
 
 MAX_C3_BYTES = 2048

@@ -221,6 +221,34 @@ Return ONLY valid JSON conforming strictly to `PhenomenonTargetCard`.
                 "type": "boolean"
               }
             }
+          },
+          "symmetry_quantum_numbers": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parity": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "time_reversal": {
+                "type": "integer",
+                "enum": [-1, 1]
+              },
+              "so_d_tensor_rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "u1_gauge_charge": {
+                "type": "integer",
+                "minimum": -8,
+                "maximum": 8
+              },
+              "onsager_reciprocity_parity": {
+                "type": ["integer", "null"],
+                "enum": [-1, 1, null]
+              }
+            }
           }
         }
       }
@@ -259,13 +287,16 @@ Return ONLY valid JSON conforming strictly to `PhenomenonTargetCard`.
             "number",
             "null"
           ]
+        },
+        "essential_singularity_onset": {
+          "type": "boolean"
         }
       }
     },
     "empirical_benchmarks": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 12,
+      "maxItems": 32,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -279,6 +310,10 @@ Return ONLY valid JSON conforming strictly to `PhenomenonTargetCard`.
           },
           "y_value": {
             "type": "number"
+          },
+          "sigma_y": {
+            "type": ["number", "null"],
+            "exclusiveMinimum": 0
           }
         }
       }

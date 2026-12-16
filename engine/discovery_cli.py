@@ -62,11 +62,12 @@ import lean4_proof_gatekeeper as pg
 import lean4_spec_compiler as sc
 import literature_boundary_firewall as lbf
 import phenomenon_atlas_unifier as pau
+import physics_epistemic_engine as pee
 import scientific_lean_harness as slh
 import superagent_orchestrator as so
 import triage_gatekeeper as tg
 
-ENGINE_VERSION = "2.4.0-hybrid"
+ENGINE_VERSION = "2.5.0-physics"
 
 
 def _now_iso() -> str:
@@ -921,6 +922,7 @@ def cmd_atlas_compile_basis(args: argparse.Namespace) -> int:
         basis = pau.compile_atlas_basis(
             atlas_dir,
             consensus_conflict_min_weight=args.min_consensus_weight,
+            anomaly_policy=args.anomaly_policy,
         )
 
     snap_basis_path = run_dir / "stage1_unify" / pau.SUFFICIENT_BASIS_FILENAME
@@ -945,7 +947,8 @@ def cmd_atlas_compile_basis(args: argparse.Namespace) -> int:
         state,
         f"Compiled SufficientPhenomenonBasis: {basis['total_records_ingested']} records -> "
         f"{len(basis['spanning_clusters'])} clusters ({basis['basis_utf8_bytes']}B <= 6144B, "
-        f"{len(basis['quarantined_anomalies'])} quarantined)",
+        f"{len(basis['quarantined_anomalies'])} quarantined, "
+        f"{len(basis.get('anomaly_hidden_variable_triggers', []))} hidden-var triggers)",
     )
     _print_out(
         {
@@ -1212,9 +1215,11 @@ def cmd_lock_unified_lean_workspace(args: argparse.Namespace) -> int:
         locked_spec_content=spec_content,
         candidate_initial_content=stub_content,
     )
+    fidelity = pee.audit_expressive_spec_fidelity(spec_content, contract.get("formulation_paradigm"))
+    lock_rec["fidelity_audit"] = fidelity
     if audit_expr and audit_expr != lock_rec["audit_type_expression"]:
         lock_rec["audit_type_expression"] = audit_expr
-        _save_json(cand_ws / pg.LOCK_FILENAME, lock_rec)
+    _save_json(cand_ws / pg.LOCK_FILENAME, lock_rec)
 
     backup_spec = run_dir / "state" / "immutable_specs" / f"{fid}.LockedSpec.lean"
     backup_spec.write_text((cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8"), encoding="utf-8")
@@ -1488,12 +1493,20 @@ def _validate_custom_locked_spec(
 
     if "namespace LockedSpec" not in stripped or "end LockedSpec" not in stripped:
         errors.append("LockedSpec.lean must declare `namespace LockedSpec ... end LockedSpec`.")
-    if "ObservablePhenomenon" not in stripped:
-        errors.append("LockedSpec.lean must declare `ObservablePhenomenon`.")
+    is_variational_spec = (
+        "VariationalPhaseTransition" in stripped
+        or "IsLocalMin" in stripped
+        or "IsMinOn" in stripped
+    )
+    if "ObservablePhenomenon" not in stripped and not is_variational_spec:
+        errors.append("LockedSpec.lean must declare `ObservablePhenomenon` (or `VariationalPhaseTransition` / `IsLocalMin`).")
     if "ExpectedExplanationType" not in stripped:
         errors.append("LockedSpec.lean must declare `ExpectedExplanationType`.")
-    if "∃!" not in stripped and "ExistsUnique" not in stripped:
-        errors.append("ExpectedExplanationType must enforce steady-state uniqueness (`∃!` / `ExistsUnique`).")
+    if not is_variational_spec and "∃!" not in stripped and "ExistsUnique" not in stripped:
+        errors.append(
+            "ExpectedExplanationType must enforce steady-state uniqueness (`∃!` / `ExistsUnique`) "
+            "or variational/bifurcation extremality (`IsLocalMin` / `IsMinOn`)."
+        )
     errors.extend(hse.validate_expressive_surjective_parameter_lock(spec_source, require_surjective))
 
     for rule_name, pat in pg.FORBIDDEN_CANDIDATE_PATTERNS:
@@ -1565,6 +1578,9 @@ def cmd_lock_lean_workspace(args: argparse.Namespace) -> int:
         locked_spec_content=spec_content,
         candidate_initial_content=stub_content,
     )
+    actual_spec = (cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8")
+    lock_rec["fidelity_audit"] = pee.audit_expressive_spec_fidelity(actual_spec)
+    _save_json(cand_ws / pg.LOCK_FILENAME, lock_rec)
 
     backup_spec = run_dir / "state" / "immutable_specs" / f"{pid}.LockedSpec.lean"
     backup_spec.write_text((cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8"), encoding="utf-8")
@@ -1632,6 +1648,7 @@ def cmd_compile_and_lock_spec(args: argparse.Namespace) -> int:
             geometry_invariants=geom,
             spec_mode=args.spec_mode,
             curvature_lock=args.curvature_lock,
+            equilibrium_mode=args.equilibrium_mode,
         )
 
     # Verify auto-compiled spec in real Lake/Mathlib before freezing; escalate on failure if mode == 'auto'
@@ -2011,6 +2028,134 @@ def cmd_unseal_provenance(args: argparse.Namespace) -> int:
 
 
 # =============================================================================
+# 18B. v2.5.0-PHYSICS EPISTEMIC AUDIT & CRUCIAL-EXPERIMENT COMPILER
+# =============================================================================
+def cmd_physics_audit(args: argparse.Namespace) -> int:
+    """Deterministic v2.5 physics audit: (P,T,SO(d),U(1),Onsager) symmetry, BIC/Laplace/Fisher & spec fidelity."""
+    import sympy as sp
+
+    result: Dict[str, Any] = {"ok": True, "engine_version": ENGINE_VERSION}
+
+    if args.locked_spec_lean is not None:
+        spec_src = args.locked_spec_lean.resolve().read_text(encoding="utf-8")
+        fid_audit = pee.audit_expressive_spec_fidelity(spec_src, args.paradigm)
+        result["spec_fidelity_audit"] = fid_audit
+        if not fid_audit["valid_surjective_lock"]:
+            result["ok"] = False
+
+    if args.proposal_json is not None:
+        prop = _extract_json_object(args.proposal_json.resolve().read_text(encoding="utf-8"))
+        metas = prop.get("state_and_parameters") or prop.get("universal_symbols") or []
+        sym_map = {m["symbol"]: lbf._build_sympy_symbol(m["symbol"], m["domain_bounds"]) for m in metas}
+        posts_raw = prop.get("structural_postulates") or prop.get("master_postulates") or []
+        parsed_posts = [
+            (tg._parse_expr(p["sympy_lhs"], sym_map), p["relation"], tg._parse_expr(p["sympy_rhs"], sym_map))
+            for p in posts_raw
+        ]
+        indep = args.independent_var or next((m["symbol"] for m in metas if m.get("role") == "independent"), None)
+        obs = args.observable_var or next((m["symbol"] for m in metas if m.get("role") == "observable"), None)
+        solved_obs = None
+        if indep and obs and indep in sym_map and obs in sym_map:
+            st_syms = [
+                sym_map[m["symbol"]]
+                for m in metas
+                if m.get("role") == "state_variable" and m["symbol"] not in (indep, obs)
+            ]
+            w_map = {w["symbol"]: float(w["value"]) for w in prop.get("non_vacuity_witness", [])}
+            for m in metas:
+                w_map.setdefault(m["symbol"], 1.0)
+            solved_obs = lbf.solve_observable_role_safe(sym_map[obs], st_syms, parsed_posts, w_map, sym_map)
+
+        dissipative = prop.get("structural_class") in ("ode_or_kinetic_steady_state", "stochastic_or_master_equation")
+        sym_rep = pee.verify_postulates_symmetry(
+            parsed_posts,
+            metas,
+            sym_map,
+            dissipative_sector=dissipative,
+            solved_observable=solved_obs,
+            observable_symbol=obs,
+        )
+        result["symmetry_audit"] = sym_rep
+        if not sym_rep["symmetry_ok"]:
+            result["ok"] = False
+
+        if args.dataset_json is not None and solved_obs is not None and indep in sym_map:
+            dataset = _extract_json_object(args.dataset_json.resolve().read_text(encoding="utf-8"))
+            if isinstance(dataset, dict) and "empirical_dataset" in dataset:
+                dataset = dataset["empirical_dataset"]
+            q_rep = pee.evaluate_quantitative_likelihood_and_fisher(
+                solved_observable=solved_obs,
+                ctrl_sym=sym_map[indep],
+                param_metas=[m for m in metas if m.get("role") == "fixed_parameter"],
+                sym_map=sym_map,
+                dataset=dataset,
+            )
+            result["quantitative_likelihood_and_fisher"] = q_rep
+            if q_rep.get("evaluated") and not q_rep.get("quantitatively_consistent", True):
+                result["ok"] = False
+
+    _print_out(result)
+    return 0 if result["ok"] else 1
+
+
+def cmd_compile_crucial_experiment(args: argparse.Namespace) -> int:
+    """Compiles & kernel-verifies a formal Lean 4 Crucial-Experiment Separation Theorem between two rival theories."""
+    lean_root = _resolve_lean_root(args.lean_project_root)
+
+    if args.proposal_a_json and args.proposal_b_json:
+        prop_a = _extract_json_object(args.proposal_a_json.resolve().read_text(encoding="utf-8"))
+        prop_b = _extract_json_object(args.proposal_b_json.resolve().read_text(encoding="utf-8"))
+        indep = args.independent_var
+        obs = args.observable_var
+        if not indep or not obs:
+            raise ValueError("Pass --independent-var and --observable-var when using standalone proposal JSONs.")
+        out_dir = args.out_dir.resolve() if args.out_dir else Path.cwd() / "crucial_experiment"
+    else:
+        if not args.run_dir or not args.proposal_a or not args.proposal_b:
+            raise ValueError("Provide either (--run-dir + --proposal-a + --proposal-b) or (--proposal-a-json + --proposal-b-json).")
+        run_dir = args.run_dir.resolve()
+        state = _load_state(run_dir)
+        r_idx = state.get("triage_round") or 1
+        triage_p = run_dir / "stage1_triage" / f"round_{r_idx}_proposer.json"
+        if not triage_p.exists():
+            raise FileNotFoundError(f"Triage proposals file not found at {triage_p}.")
+        p_obj = _load_json(triage_p)
+        ft = p_obj["frozen_phenomenon_target"]
+        indep = args.independent_var or ft["independent_variable"]
+        obs = args.observable_var or ft["observable_symbol"]
+        by_id = {p["proposal_id"]: p for p in p_obj["proposals"]}
+        if args.proposal_a not in by_id or args.proposal_b not in by_id:
+            raise KeyError(f"Proposals must be in {sorted(by_id.keys())}.")
+        prop_a = by_id[args.proposal_a]
+        prop_b = by_id[args.proposal_b]
+        out_dir = (
+            args.out_dir.resolve()
+            if args.out_dir
+            else (run_dir / "stage2_lean" / f"crucial_{args.proposal_a}_vs_{args.proposal_b}")
+        )
+
+    rep = pee.discover_and_compile_crucial_experiment(
+        proposal_a=prop_a,
+        proposal_b=prop_b,
+        indep_name=indep,
+        obs_name=obs,
+        out_dir=out_dir,
+        lean_project_root=lean_root,
+    )
+    if args.run_dir and _state_path(args.run_dir.resolve()).exists():
+        rd = args.run_dir.resolve()
+        st = _load_state(rd)
+        _save_state(
+            rd,
+            st,
+            f"Crucial-Experiment Separation ({rep.get('mechanism_a_id')} vs {rep.get('mechanism_b_id')}) -> "
+            f"separated={rep.get('separated')}, kernel_verified={rep.get('lean_kernel_verified')}",
+        )
+    _print_out(rep)
+    return 0 if rep.get("separated") else 2
+
+
+# =============================================================================
 # 19. RUN-ASTRA-WORKER (Deterministic Headless GPT-6.2-Astra Fallback Runner)
 # =============================================================================
 ROLE_ASTRA_DEFAULTS: Dict[str, Dict[str, Any]] = {
@@ -2231,10 +2376,16 @@ def build_parser() -> argparse.ArgumentParser:
     s_ais.add_argument("--record-json", type=Path, nargs="+", required=True)
     s_ais.set_defaults(func=cmd_atlas_ingest_staged)
 
-    s_acb = sub.add_parser("atlas-compile-basis", help="Stage -1: 0-token Buckingham-Pi, Subsumption DAG & <= 6 KB basis")
+    s_acb = sub.add_parser("atlas-compile-basis", help="Stage -1: 0-token Buckingham-Pi, Subsumption DAG, Anomaly Triggers & <= 6 KB basis")
     s_acb.add_argument("--run-dir", type=Path, required=True)
     s_acb.add_argument("--atlas-dir", type=Path, default=None)
     s_acb.add_argument("--min-consensus-weight", type=int, default=3)
+    s_acb.add_argument(
+        "--anomaly-policy",
+        choices=["quarantine", "trigger_only", "promote_hidden_variable"],
+        default="trigger_only",
+        help="v2.5: record hidden-variable triggers or promote structured physical anomalies instead of blind quarantine",
+    )
     s_acb.set_defaults(func=cmd_atlas_compile_basis)
 
     s_aem = sub.add_parser("atlas-evaluate-mdl", help="Stage -1: 0-token Specialization Closure & MDL UnificationGain tournament")
@@ -2255,6 +2406,12 @@ def build_parser() -> argparse.ArgumentParser:
     s_cls.add_argument("--proposal-id", type=str, required=True)
     s_cls.add_argument("--spec-mode", choices=["auto", "fast", "expressive"], default="auto")
     s_cls.add_argument("--curvature-lock", choices=["auto", "strict", "off"], default="auto")
+    s_cls.add_argument(
+        "--equilibrium-mode",
+        choices=["auto", "unique_steady_state", "variational_minima", "bifurcation_manifold"],
+        default="auto",
+        help="v2.5: allow IsLocalMin variational free-energy phase transitions & spontaneous symmetry breaking",
+    )
     s_cls.add_argument("--no-master-coupling", action="store_true")
     s_cls.add_argument("--lean-project-root", type=Path, default=None)
     s_cls.set_defaults(func=cmd_compile_and_lock_spec)
@@ -2329,6 +2486,33 @@ def build_parser() -> argparse.ArgumentParser:
     s_up.add_argument("--run-dir", type=Path, required=True)
     s_up.add_argument("--force", action="store_true")
     s_up.set_defaults(func=cmd_unseal_provenance)
+
+    s_pa = sub.add_parser(
+        "physics-audit",
+        help="v2.5: Audit (P,T,SO(d),U(1),Onsager) symmetry, empirical BIC/Laplace/Fisher identifiability & LockedSpec fidelity",
+    )
+    s_pa.add_argument("--proposal-json", type=Path, default=None)
+    s_pa.add_argument("--dataset-json", type=Path, default=None)
+    s_pa.add_argument("--locked-spec-lean", type=Path, default=None)
+    s_pa.add_argument("--paradigm", type=str, default=None)
+    s_pa.add_argument("--independent-var", type=str, default=None)
+    s_pa.add_argument("--observable-var", type=str, default=None)
+    s_pa.set_defaults(func=cmd_physics_audit)
+
+    s_ce = sub.add_parser(
+        "compile-crucial-experiment",
+        help="v2.5: Discover scale-calibrated crucial experiment separating two rival theories & compile/verify Lean 4 disjointness theorem",
+    )
+    s_ce.add_argument("--run-dir", type=Path, default=None)
+    s_ce.add_argument("--proposal-a", type=str, default=None)
+    s_ce.add_argument("--proposal-b", type=str, default=None)
+    s_ce.add_argument("--proposal-a-json", type=Path, default=None)
+    s_ce.add_argument("--proposal-b-json", type=Path, default=None)
+    s_ce.add_argument("--independent-var", type=str, default=None)
+    s_ce.add_argument("--observable-var", type=str, default=None)
+    s_ce.add_argument("--out-dir", type=Path, default=None)
+    s_ce.add_argument("--lean-project-root", type=Path, default=None)
+    s_ce.set_defaults(func=cmd_compile_crucial_experiment)
 
     s_aw = sub.add_parser("run-astra-worker", help="Run air-gapped role prompt on headless openai-codex/gpt-6.2-astra")
     s_aw.add_argument("--prompt-file", type=Path, required=True)
