@@ -1,0 +1,154 @@
+{
+  "two_scale_benchmarks": [
+    {
+      "specimen": "Uncapped 1UC FeSe [35]",
+      "T_amp_or_onset_K": 55.0,
+      "T_coh_K": 4.0,
+      "ratio": 0.0727,
+      "Pi_stiff": 0.0784
+    },
+    {
+      "specimen": "La3Ni2O7 (22 GPa NV/R=0) [41]",
+      "T_amp_or_onset_K": 76.0,
+      "T_coh_K": 8.5,
+      "ratio": 0.1118,
+      "Pi_stiff": 0.1259
+    },
+    {
+      "specimen": "La2SmNi2O7 (14.3 GPa) [43]",
+      "T_amp_or_onset_K": 68.0,
+      "T_coh_K": 4.0,
+      "ratio": 0.0588,
+      "Pi_stiff": 0.0625
+    },
+    {
+      "specimen": "1UC FeSe/SrTiO3 [34]",
+      "T_amp_or_onset_K": 73.0,
+      "T_coh_K": 29.0,
+      "ratio": 0.3973,
+      "Pi_stiff": 0.6591
+    },
+    {
+      "specimen": "Nd0.85Sr0.15NiO2 (90 GPa) [38]",
+      "T_amp_or_onset_K": 74.2,
+      "T_coh_K": 27.5,
+      "ratio": 0.3706,
+      "Pi_stiff": 0.5889
+    },
+    {
+      "specimen": "(La,Pr)3Ni2O7 Film S1 [46]",
+      "T_amp_or_onset_K": 63.0,
+      "T_coh_K": 30.0,
+      "ratio": 0.4762,
+      "Pi_stiff": 0.9091
+    },
+    {
+      "specimen": "(La,Pr)3Ni2O7 Film S2 [46]",
+      "T_amp_or_onset_K": 56.0,
+      "T_coh_K": 37.0,
+      "ratio": 0.6607,
+      "Pi_stiff": 1.9474
+    },
+    {
+      "specimen": "La2SmNi2O7 (15.5 GPa) [43]",
+      "T_amp_or_onset_K": 68.0,
+      "T_coh_K": 47.0,
+      "ratio": 0.6912,
+      "Pi_stiff": 2.2381
+    },
+    {
+      "specimen": "La2PrNi2O7 (19 GPa) [42]",
+      "T_amp_or_onset_K": 82.5,
+      "T_coh_K": 60.0,
+      "ratio": 0.7273,
+      "Pi_stiff": 2.6667
+    },
+    {
+      "specimen": "La2SmNi2O7 (21.6 GPa) [43]",
+      "T_amp_or_onset_K": 92.0,
+      "T_coh_K": 73.0,
+      "ratio": 0.7935,
+      "Pi_stiff": 3.8421
+    },
+    {
+      "specimen": "Mixed-phase Y-Ba-Cu-O [2]",
+      "T_amp_or_onset_K": 93.0,
+      "T_coh_K": 80.0,
+      "ratio": 0.8602,
+      "Pi_stiff": 6.1538
+    },
+    {
+      "specimen": "SmFeAsO0.9F0.1 [27]",
+      "T_amp_or_onset_K": 55.0,
+      "T_coh_K": 52.6,
+      "ratio": 0.9564,
+      "Pi_stiff": 21.9167
+    },
+    {
+      "specimen": "LaH10 (151-155 GPa) [52,53]",
+      "T_amp_or_onset_K": 249.0,
+      "T_coh_K": 240.0,
+      "ratio": 0.9639,
+      "Pi_stiff": 26.6667
+    },
+    {
+      "specimen": "H3S (155 GPa) [47,49]",
+      "T_amp_or_onset_K": 203.0,
+      "T_coh_K": 201.0,
+      "ratio": 0.9901,
+      "Pi_stiff": 100.5
+    },
+    {
+      "specimen": "Ba0.6K0.4Fe2As2 [28]",
+      "T_amp_or_onset_K": 38.3,
+      "T_coh_K": 38.1,
+      "ratio": 0.9948,
+      "Pi_stiff": 190.5
+    }
+  ],
+  "nickelate_rank_reversal": {
+    "S1_K": {
+      "departure": 63.0,
+      "fit_intersect": 50.0,
+      "zero_intercept": 44.0,
+      "floor": 30.0
+    },
+    "S2_K": {
+      "departure": 56.0,
+      "fit_intersect": 47.0,
+      "zero_intercept": 42.0,
+      "floor": 37.0
+    }
+  },
+  "contact_permutation_hydride": {
+    "lead_config_A": {
+      "series": 220.0,
+      "perc": 244.0,
+      "bulk": 230.8,
+      "onset": 244.0
+    },
+    "lead_config_B": {
+      "series": 220.0,
+      "perc": 220.0,
+      "bulk": 230.8,
+      "onset": 244.0
+    }
+  },
+  "cdw_competition_ybco667": {
+    "I_CDW_90K_0T": 0.6618,
+    "I_CDW_67K_0T_cusp": 1.0,
+    "I_CDW_2K_0T": 0.5114,
+    "I_CDW_2K_17T_revived": 1.2892
+  },
+  "tricrystal_ring_min_energy_over_J": {
+    "two_junction_control_phi0": 0.0,
+    "two_junction_control_half_flux": 2.0,
+    "three_junction_tricrystal_phi0_frustrated": 1.5,
+    "three_junction_tricrystal_half_flux_ground": 0.0
+  },
+  "figures": [
+    "figures/fig1_two_scale_crossover.png",
+    "figures/fig2_modality_lattice_reversal.png",
+    "figures/fig3_competing_order_quench_transient.png"
+  ]
+}

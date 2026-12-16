@@ -1,0 +1,146 @@
+{
+  "parent_calibrations": {
+    "La3Ni2O7_0GPa_Amam": {
+      "goldschmidt_t": 0.9638,
+      "apical_angle_deg": 167.9,
+      "t_perp_z2_eV": 0.492,
+      "gamma_dz2_DOS": 0.428,
+      "quantum_metric_gQM": 0.193,
+      "T_amp_K": 0.0,
+      "J_conv_K": 113.43,
+      "J_geom_K": 0.0,
+      "J_tot_K": 113.43,
+      "zeta_ratio": 0.0,
+      "pred_Tcoh_K": 0.0
+    },
+    "La3Ni2O7_14GPa_I4mmm": {
+      "goldschmidt_t": 0.9869,
+      "apical_angle_deg": 180.0,
+      "t_perp_z2_eV": 0.554,
+      "gamma_dz2_DOS": 0.32,
+      "quantum_metric_gQM": 0.192,
+      "T_amp_K": 198.61,
+      "J_conv_K": 127.74,
+      "J_geom_K": 15.98,
+      "J_tot_K": 143.73,
+      "zeta_ratio": 0.724,
+      "pred_Tcoh_K": 83.38
+    },
+    "LaRu3Si2_0GPa_132kagome": {
+      "flat_bandwidth_meV": 182.6,
+      "BZ_integrated_gQM": 0.088,
+      "phonon_isotope_boost": 1.0,
+      "T_amp_K": 14.5,
+      "J_conv_K": 4.59,
+      "J_geom_K": 12.51,
+      "geom_stiffness_fraction": 0.732,
+      "naive_no_QM_Tc_K": 3.48,
+      "pred_OFECT_Tcoh_K": 7.84
+    }
+  },
+  "unreported_de_novo_predictions": {
+    "N1a_BaSrSmNi2O5F2_0GPa": {
+      "formula": "BaSrSmNi2O5F2",
+      "space_group": "I4/mmm (apical-F ordered bilayer Ruddlesden-Popper)",
+      "arxiv_openalex_hits": 0,
+      "goldschmidt_t": 0.991,
+      "apical_angle_deg": 180.0,
+      "t_perp_z2_eV": 0.573,
+      "gamma_dz2_DOS": 0.28,
+      "quantum_metric_gQM": 0.166,
+      "T_amp_K": 212.54,
+      "J_conv_K": 122.29,
+      "J_geom_K": 14.77,
+      "J_tot_K": 137.07,
+      "zeta_ratio": 0.645,
+      "pred_Tcoh_K": 83.33
+    },
+    "N1b_BaSrYNi2O5F2_0GPa": {
+      "formula": "BaSrYNi2O5F2",
+      "space_group": "I4/mmm (apical-F ordered bilayer Ruddlesden-Popper)",
+      "arxiv_openalex_hits": 0,
+      "goldschmidt_t": 0.9851,
+      "apical_angle_deg": 180.0,
+      "t_perp_z2_eV": 0.6,
+      "gamma_dz2_DOS": 0.236,
+      "quantum_metric_gQM": 0.149,
+      "T_amp_K": 232.97,
+      "J_conv_K": 123.41,
+      "J_geom_K": 14.58,
+      "J_tot_K": 137.99,
+      "zeta_ratio": 0.592,
+      "pred_Tcoh_K": 86.66
+    },
+    "N2a_ZrRu3SiB_0GPa": {
+      "formula": "ZrRu3SiB",
+      "space_group": "P6/mmm (isoelectronic 35-e- 132 kagome borosilicide)",
+      "arxiv_openalex_hits": 0,
+      "flat_bandwidth_meV": 192.9,
+      "BZ_integrated_gQM": 0.089,
+      "phonon_isotope_boost": 1.202,
+      "T_amp_K": 18.58,
+      "J_conv_K": 5.23,
+      "J_geom_K": 16.2,
+      "geom_stiffness_fraction": 0.756,
+      "naive_no_QM_Tc_K": 4.08,
+      "pred_OFECT_Tcoh_K": 9.95
+    },
+    "N2b_HfRu3SiB_0GPa": {
+      "formula": "HfRu3SiB",
+      "space_group": "P6/mmm (isoelectronic 35-e- 132 kagome borosilicide)",
+      "arxiv_openalex_hits": 0,
+      "flat_bandwidth_meV": 243.4,
+      "BZ_integrated_gQM": 0.082,
+      "phonon_isotope_boost": 1.202,
+      "T_amp_K": 18.63,
+      "J_conv_K": 7.6,
+      "J_geom_K": 15.02,
+      "geom_stiffness_fraction": 0.664,
+      "naive_no_QM_Tc_K": 5.4,
+      "pred_OFECT_Tcoh_K": 10.21
+    },
+    "N3_Ba2Cr3Si2As_0GPa": {
+      "formula": "Ba2Cr3Si2As (and Sr2Cr3Si2As)",
+      "space_group": "P-6m2 (#187, noncentrosymmetric quasi-1D Cr6Si4As2 tubes)",
+      "arxiv_openalex_hits": 0,
+      "valence_Cr3_electrons": 20,
+      "m_star_over_m": 7.2,
+      "F1s": 18.6,
+      "F1a": -1.12,
+      "pred_Tcoh_K": 6.85,
+      "pred_HQF_split_LP_Phi0": 0.1748,
+      "pred_HQF_split_T0_Phi0": 0.4565,
+      "min_safe_ring_radius_nm": 2.4
+    },
+    "N4_4Hb_TaNbSe4_0GPa": {
+      "formula": "4Hb-TaNbSe4 [ordered (1T-TaSe2)(1H-NbSe2) polytype]",
+      "space_group": "P6_3/mmc (#194, site-ordered 4Hb alternating stack)",
+      "arxiv_openalex_hits": 0,
+      "inplane_lattice_mismatch_pct": 0.87,
+      "T_amp_K": 7.8,
+      "pred_Tcoh_2e_K": 2.44,
+      "pred_Tcoh_6e_onset_K": 5.36,
+      "pred_switchable_4e_6e_window_K": 2.93
+    },
+    "N5_CsV3Sb3Bi2_0GPa": {
+      "formula": "CsV3Sb3Bi2 (and tri-color ABC superlattice CsRbKV9Sb15)",
+      "space_group": "P6mm (#183, globally polar noncentrosymmetric kagome)",
+      "arxiv_openalex_hits": 0,
+      "frustration_eta": 0.94,
+      "polar_Rashba_ratio_alphaP_I1": 0.48,
+      "pred_Tcoh_K": 3.45,
+      "pred_zero_field_diode_efficiency_pct": 40.65
+    },
+    "N6_a_Re5RuHf_0GPa": {
+      "formula": "a-Re5RuHf (and nanocrystalline alpha-Mn Re5RuHf thin film)",
+      "space_group": "Amorphous / I-43m (#217 noncentrosymmetric alpha-Mn prototype)",
+      "arxiv_openalex_hits": 0,
+      "matthias_e_over_a": 6.714,
+      "pred_kappa_GL": 82.0,
+      "pred_Tcoh_K": 7.4,
+      "pred_Kauzmann_Tnose_K": 3.55,
+      "pred_Kauzmann_Bnose_Tesla": 1.54
+    }
+  },
+  "figure": "figures/fig12_de_novo_unreported_superconductors.png"
+}

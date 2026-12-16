@@ -1,0 +1,53 @@
+{
+  "M1_maslov_tropical": [
+    {
+      "beta": 0.05,
+      "soft_onset": 77.84671,
+      "upper_bound": 90.72589
+    },
+    {
+      "beta": 0.2,
+      "soft_onset": 63.46747,
+      "upper_bound": 69.93147
+    },
+    {
+      "beta": 1.0,
+      "soft_onset": 63.0,
+      "upper_bound": 64.38629
+    },
+    {
+      "beta": 5.0,
+      "soft_onset": 63.0,
+      "upper_bound": 63.27726
+    }
+  ],
+  "M1B_wheatstone_path_cut_duality": {
+    "max_path_min_K": 52.0,
+    "min_cut_max_K": 52.0
+  },
+  "M4_bkt_rg_invariant": {
+    "I_initial": 0.18,
+    "I_final": 0.18
+  },
+  "S1_flat_band_quantum_metric": {
+    "W_star_dispersive_peak": 2.0,
+    "T_coh_dispersive_peak_K": 16.0,
+    "T_coh_W0_conventional_K": 0.0,
+    "T_coh_W0_Chern1_rescued_K": 36.7568
+  },
+  "S2_superconducting_diode": {
+    "I_c_forward": 0.78,
+    "I_c_reverse": 1.22,
+    "diode_efficiency_eta": 0.22
+  },
+  "S3_fflo_pdw": {
+    "q_star": 0.8944,
+    "kernel_min": -0.64
+  },
+  "S4_trsb_critical_eta": 0.5,
+  "figures": [
+    "figures/fig4_math_tropical_sheaf_bkt.png",
+    "figures/fig5_flatband_diode_pdw.png",
+    "figures/fig6_trsb_leggett_disorder_lp.png"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "S6_1_destructive_LP": {
+    "T_coh_lobe0_K": 1.0938,
+    "T_coh_half_flux_metallic_K": 0.0,
+    "T_coh_lobe1_reentrant_K": 1.0191
+  },
+  "S6_2_triplet_HQF_splitting": {
+    "chi_rho_sp_over_rho_s": 0.44,
+    "cusp_minus": 0.36,
+    "cusp_plus": 0.64,
+    "splitting_delta_Phi_over_Phi0": 0.28
+  },
+  "S6_4_kagome_cascade_K": {
+    "T_coh_2e_K": 1.938,
+    "T_coh_4e_K": 2.571,
+    "T_coh_6e_K": 3.094,
+    "T_amp_ceiling_K": 3.6
+  },
+  "S6_5_bi2212_inverse_melting": {
+    "H_scan_G": 300.0,
+    "T_inverse_melting_K": 27.48,
+    "T_nose_isoentropic_K": 47.0,
+    "T_thermal_melting_K": 66.52,
+    "L_warming_inverse_arb": 225.29,
+    "L_warming_thermal_arb": 545.29
+  },
+  "figures": [
+    "figures/fig7_s6_destructive_triplet_switchable.png",
+    "figures/fig8_s6_kagome_cascade_and_reentrant_melting.png",
+    "figures/fig9_s6_cep_anisotropy_puddles.png"
+  ]
+}

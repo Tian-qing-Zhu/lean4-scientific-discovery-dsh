@@ -1,0 +1,74 @@
+=== 4hb_tas2.json (3) ===
+  [2610.39979v1] Evidence for an effective gauge field in flakes of superconducting 4Hb-TaS2 | DOI: N/A | 2026-10-29
+    Authors: Shalev Gur, T. R. Devidas, Eylon Persky, Roni Anna Gofman, Irena Feldman
+  [2412.08450v1] Evidence for multiband gapless superconductivity in the topological superconductor candidate 4Hb-TaS2 | DOI: N/A | 2024-12-11
+    Authors: Hanru Wang, Yihan Jiao, Fanyu Meng, Xu Zhang, Dongzhe Dai
+  [2610.39969v1] Selective effects of selenium substitution on superconductivity and magnetic memory in 4Hb-TaS2 | DOI: N/A | 2026-10-29
+    Authors: Shalev Gur, Sajilesh K. P., Shubam Purwar, Irena Feldman, Ilay Mangel
+=== cerh2as2.json (3) ===
+  [2212.06930v1] Tuning the parity of superconductivity in CeRh2As2 via pressure | DOI: 10.1103/PhysRevB.108.L020504 | 2022-12-13
+    Authors: Hasan Siddiquee, Zackary Rehfuss, Christopher Broyles, Sheng Ran
+  [2409.11894v1] Origin of the non-Fermi-liquid behavior in CeRh2As2 | DOI: 10.1103/PhysRevB.111.045162 | 2024-09-18
+    Authors: P. Khanenko, D. Hafner, K. Semeniuk, J. Banda, T. Luehmann
+  [2512.21931v2] Multipolar fluctuations from localized 4f electrons in CeRh2As2 | DOI: 10.1103/nw88-plgx | 2025-12-26
+    Authors: Koki Numa, Eri Matsuda, Akimitsu Kirikoshi, Junya Otsuki
+=== chung_bluhm_kim.json (1) ===
+  [0706.2660v2] Stability of half-quantum vorticies in p_x+ip_y superconductors | DOI: 10.1103/PhysRevLett.99.197002 | 2007-06-18
+    Authors: Suk Bum Chung, Hendrik Bluhm, Eun-Ah Kim
+=== cscr3sb5.json (5) ===
+  [2510.05018v1] Controlling an altermagnetic spin density wave in the kagome magnet CsCr3Sb5 | DOI: N/A | 2025-10-06
+    Authors: Zihao Huang, Chenchao Xu, Yande Que, Yi Liu, Ranjith Shivajirao
+  [2411.06778v2] Unraveling Intertwined Orders in the Strongly Correlated Kagome Metal CsCr3Sb5 | DOI: 10.1093/nsr/nwag044 | 2024-11-11
+    Authors: Liangyang Liu, Yidian Li, Hengxin Tan, Yi Liu, Kuanglv Sun
+  [2510.12888v1] Exotic Surface Stripe Orders in Correlated Kagome Metal CsCr3Sb5 | DOI: N/A | 2025-10-14
+    Authors: Yunxing Li, Peigen Li, Taimin Miao, Rui Xu, Yongqing Cai
+  [2406.03740v1] Correlated Electronic Structure and Incipient Flat Bands of the Kagome Superconductor CsCr3Sb5 | DOI: 10.1038/s41467-025-58487-x | 2024-06-06
+    Authors: Yidian Li, Yi Liu, Xian Du, Siqi Wu, Wenxuan Zhao
+  [2606.19740v1] Enhanced electronic correlations and altermagnetic ground state of two-dimensional CsCr3Sb5 monolayers | DOI: N/A | 2026-06-18
+    Authors: Z. H. Guan, Z. L. Peng, W. Z. Zhuo, G. Tian, Z. P. Hou
+=== hqf_theory.json (2) ===
+  [2212.04591v1] Theory of the Little-Parks effect in spin-triplet superconductors | DOI: 10.1103/PhysRevB.107.214503 | 2022-12-08
+    Authors: Chengyun Hua, Eugene Dumitrescu, Gábor B. Halász
+  [1710.11348v1] Little-Parks oscillations with half-quantum fluxoid features in Sr2RuO4 micro rings | DOI: 10.1103/PhysRevB.96.180507 | 2017-10-31
+    Authors: Yuuki Yasui, Kaveh Lahabi, Muhammad Shahbaz Anwar, Yuji Nakamura, Shingo Yonezawa
+=== k2cr3as3.json (3) ===
+  [2109.01336v2] Spin-Triplet Superconductivity in K2Cr3As3 | DOI: 10.1126/sciadv.abl4432 | 2021-09-03
+    Authors: J. Yang, J. Luo, C. J. Yi, Y. G. Shi, Y. Zhou
+  [2212.02074v1] High temperature spin-triplet topological superconductivity in K2Cr3As3 | DOI: 10.1088/1742-6596/2545/1/012001 | 2022-12-05
+    Authors: Guo-qing Zheng
+  [1505.05743v1] Searching for triplet superconductivity in the Quasi-One-Dimensional K2Cr3As3 | DOI: 10.1103/PhysRevB.92.134505 | 2015-05-21
+    Authors: D. T. Adroja, A. Bhattacharyya, M. Telling, Yu. Feng, M. Smidman
+=== labeh8.json (1) ===
+  [2408.12297v1] The Critical Metallization of Hydrogen in Pressurized LaBeH8 Hydride | DOI: N/A | 2024-08-22
+    Authors: Zihan Zhang, Tian Cui, Yansun Yao, Tianchen Ma, Qiwen Jiang
+=== laru3si2.json (1) ===
+  [2503.22477v2] Chemical enhancement of superconductivity in LaRu3Si2 with mode-selective coupling between kagome phonons and flat bands | DOI: 10.1103/rnv1-rbw2 | 2025-03-28
+    Authors: Ryo Misawa, Markus Kriener, Rinsuke Yamada, Ryota Nakano, Milena Jovanovic
+=== mg2irh6.json (0) ===
+=== mg2irh6_all.json (2) ===
+  [2411.15683v3] First-Principles Study of High-Temperature Superconductivity in X2MH6 Compounds under 20 GPa | DOI: N/A | 2024-11-24
+    Authors: Jing Luo, Qun Wei, Xiaofei Jia, Meiguang Zhang, Xuanmin Zhu
+  [2611.39233v1] One phase can overturn a stability verdict: reference-set dependence of thermodynamic stability in Mg-Ir-H, tested against the experimental record | DOI: N/A | 2026-11-29
+    Authors: Attia A. Gadallah, Sanaa Ismail
+=== nickelate_ambient.json (1) ===
+  [2501.15929v1] Low volume fraction of high-Tc superconductivity in La3Ni2O7 at 80 K and ambient pressure | DOI: N/A | 2025-01-27
+    Authors: Mengwu Huo, Peiyue Ma, Chaoxin Huang, Xing Huang, Hualei Sun
+=== nickelate_film.json (1) ===
+  [2603.11235v2] Progress of ambient-pressure superconductivity in bilayer nickelate thin films | DOI: 10.15302/frontphys.2026.115301 | 2026-03-11
+    Authors: Wenyuan Qiu, Dao-Xin Yao
+=== nickelate_multilayer.json (4) ===
+  [2502.14410v1] Isotropic superconductivity in pressurized trilayer nickelate La4Ni3O10 | DOI: N/A | 2025-02-20
+    Authors: Di Peng, Yaolong Bian, Zhenfang Xing, Lixing Chen, Jiaqiang Cai
+  [2311.07423v3] Superconductivity in trilayer nickelate La4Ni3O10 under pressure | DOI: 10.1103/PhysRevX.15.021005 | 2023-11-13
+    Authors: Mingxin Zhang, Cuiying Pei, Di Peng, Xian Du, Weixiong Hu
+  [2501.13511v1] Signature of superconductivity in pressurized La4Ni3O10-x single crystals grown at ambient pressure | DOI: 10.1002/adma.202507365 | 2025-01-23
+    Authors: Feiyu Li, Yinqiao Hao, Ning Guo, Jian Zhang, Qiang Zheng
+  [2502.01018v1] Superconductivity of the hybrid Ruddlesden-Popper La5Ni3O11 single crystals under high pressure | DOI: N/A | 2025-02-03
+    Authors: Mengzhu Shi, Di Peng, Kaibao Fan, Zhenfang Xing, Shaohua Yang
+=== ute2_ring.json (3) ===
+  [2503.21506v2] Yin-Yang vortex on UTe2 (011) surface | DOI: N/A | 2025-03-27
+    Authors: Ruotong Yin, Yuanji Li, Zengyi Du, Dengpeng Yuan, Shiyuan Wang
+  [2402.12740v2] Molten Salt Flux Liquid Transport Method for Ultra Clean Single Crystals UTe2 | DOI: 10.7566/JPSJ.93.043703 | 2024-02-20
+    Authors: Dai Aoki
+  [2501.13178v1] Coexistence of Kondo Coherence and Localized Magnetic Moments in the Normal State of Molten Salt-Flux Grown UTe2 | DOI: N/A | 2025-01-22
+    Authors: N. Azari, M. Yakovlev, S. R. Dunsiger, O. P. Uzoh, E. Mun
