@@ -64,15 +64,20 @@ An end-to-end **neuro-symbolic scientific discovery, statistical-mechanics / phy
 
 ## Featured Case Studies & Verified `SciDiscovery` Modules
 
-1. **Expanded Categorical Hierarchy & Minimal Observable Quotients of Finite-Temperature Hall Response (`CategoricalHallMinimalQuotient.lean`)**
+1. **Observation-Fibered Two-Scale Emergent Coherence Theory (OFECT): 40 Lean 4 Theorems, Unconventional Superconductivity Unification & De Novo Discovery of 6 Unreported Superconductors**
+   - Walkthrough (EN/中文): [`examples/ofect_superconductivity_discovery/README.md`](examples/ofect_superconductivity_discovery/README.md)
+   - 4 Zero-`sorry` Lean 4 + Mathlib4 Modules (`3,136` lines, `40` theorems): [`ObservationFiberedTransitionTheory.lean`](examples/ofect_superconductivity_discovery/lean/ObservationFiberedTransitionTheory.lean) · [`OFECTAdvancedExtensions.lean`](examples/ofect_superconductivity_discovery/lean/OFECTAdvancedExtensions.lean) · [`OFECT_S6_FluxoidAndVortexMatter.lean`](examples/ofect_superconductivity_discovery/lean/OFECT_S6_FluxoidAndVortexMatter.lean) · [`OFECT_MaterialPredictions.lean`](examples/ofect_superconductivity_discovery/lean/OFECT_MaterialPredictions.lean)
+   - 5 Standalone Vector PDF Monographs: [`OFECT-S6-Experimental-and-Mathematical-Exploration.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-S6-Experimental-and-Mathematical-Exploration.pdf) · [`OFECT-De-Novo-Unreported-Superconductors.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-De-Novo-Unreported-Superconductors.pdf) · [`OFECT-Superconducting-Material-Predictions.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-Superconducting-Material-Predictions.pdf) · [`OFECT-v2-Deep-Mathematics-and-Superconductivity-Frontiers.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-v2-Deep-Mathematics-and-Superconductivity-Frontiers.pdf) · [`Abstract-Mathematical-Formulation.pdf`](examples/ofect_superconductivity_discovery/papers/Abstract-Mathematical-Formulation.pdf)
+   - Brillouin-Zone Bloch + Fubini–Study Quantum-Metric De Novo Discovery (`0` prior arXiv/OpenAlex hits) & 35-Superconductor Retrodiction / 5-Regime Blind-Spot Audit: [`discover_unreported_superconductors.py`](examples/ofect_superconductivity_discovery/scripts/discover_unreported_superconductors.py) · [`benchmark_discovered_superconductors.py`](examples/ofect_superconductivity_discovery/scripts/benchmark_discovered_superconductors.py)
+2. **Expanded Categorical Hierarchy & Minimal Observable Quotients of Finite-Temperature Hall Response (`CategoricalHallMinimalQuotient.lean`)**
    - Walkthrough (EN/中文): [`examples/categorified_hall_effect/README.md`](examples/categorified_hall_effect/README.md) · Full Report: [`DISCOVERY_REPORT_ZH.md`](examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md)
    - 4-Page Typeset Monograph: [`Expanded-Categorical-Hall.pdf`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf) · [`Expanded-Categorical-Hall.tex`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.tex)
    - Six-Framework Analysis & 33 Verified Primary Sources: [`six_frameworks_analysis.md`](examples/categorified_hall_effect/structures/six_frameworks_analysis.md) · [`verified_bibliography.md`](examples/categorified_hall_effect/structures/verified_bibliography.md)
    - $64 \times 64$ Brillouin-Mesh 95-Metric Matrix Suite: [`structural_checks.py`](examples/categorified_hall_effect/checks/structural_checks.py)
    - 542-Line `sorry`-Free Mathlib4 Module: [`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean)
-2. **Multi-Modal Superconducting Coherence Transition, Percolation Lattice & Flux-Pinning Non-Commutativity (`MultimodalCoherenceTransitionTheory.lean`)**
+3. **Multi-Modal Superconducting Coherence Transition, Percolation Lattice & Flux-Pinning Non-Commutativity (`MultimodalCoherenceTransitionTheory.lean`)**
    - 1,109-Line `sorry`-Free 4-Regime Unified Mathlib4 Module: [`lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean`](lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean)
-3. **4-Regime Unified Surface-Kinetic Arrhenius Flow (`UnifiedKineticArrheniusFlow.lean`) & Two-State Blocking Isotherm (`TwoStateBlockingIsotherm.lean`)**
+4. **4-Regime Unified Surface-Kinetic Arrhenius Flow (`UnifiedKineticArrheniusFlow.lean`) & Two-State Blocking Isotherm (`TwoStateBlockingIsotherm.lean`)**
    - [`lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean`](lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean) · [`lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean`](lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean)
 
 ---
@@ -190,6 +195,7 @@ lean4-scientific-discovery-dsh/
 │   ├── scientific_lean_harness.py  # Diagnostic parser & atomic SciDiscovery library committer
 │   └── rsi_harness_tree/           # Bounded c3/c5/c6/c7 self-improving memory & helper scripts
 ├── examples/
+│   ├── ofect_superconductivity_discovery/ # 40-theorem OFECT superconductivity unification & 6 de novo unreported materials
 │   └── categorified_hall_effect/   # End-to-end frontier + Expressive-Track mathematical physics showcase
 ├── lean_workspace/                 # Persistent `SciDiscovery` Lean 4 + Mathlib4 theory library
 │   └── SciDiscovery/

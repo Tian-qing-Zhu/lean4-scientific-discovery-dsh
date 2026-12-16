@@ -1,0 +1,70 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.75cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\title{\textbf{OFECT v2.0: Deep Mathematical Theory and Frontier Superconductivity Extensions}\\[4pt]
+\large Tropical Dequantization, Dirichlet--Thomson Duality, Cellular $U(1)$ Sheaves, 2D BKT RG Flow, Flat-Band Quantum Geometry, Superconducting Diode Effect, FFLO/PDW, and Chiral $s+is$ TRSB}
+\author{Machine-Verified in Lean 4.35 + Mathlib4\\
+\small \texttt{OFECTAdvancedExtensions.lean} (12 New Theorems, Zero \texttt{sorry}) + \texttt{ObservationFiberedTransitionTheory.lean} (15 Base Theorems)}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We advance Observation-Fibered Two-Scale Emergent Coherence Theory (OFECT) along two coupled axes: (I)~a pure-mathematical elevation from discrete algebraic cuts to Maslov tropical dequantization, arbitrary-hypergraph Menger minimax duality, Dirichlet--Thomson variational conductance, cellular $U(1)$ gauge-sheaf cohomology, and 2D Berezinskii--Kosterlitz--Thouless (BKT) renormalization group invariants; and (II)~six frontier applications in unconventional superconductivity: flat-band quantum-metric stiffness rescue, the superconducting diode effect, finite-momentum FFLO/PDW Lifshitz instability, multi-band $s+is$ time-reversal symmetry breaking with Leggett mode softening, disorder pair-breaking symmetry criteria, and Little--Parks / vortex-melting laws. All 27 theorems across v1.0 and v2.0 (2,032 lines of Lean~4) compile without \texttt{sorry} or custom axioms.
+\end{abstract}
+
+\section{Part I: Pure Mathematical Deepening (\texttt{M1}--\texttt{M4})}
+
+\begin{theorem}[Maslov Dequantization, Strong Path--Cut Minimax Duality \& $L^\infty$ Capacity Stability]
+(i)~For any finite nonempty domain $S$ and inverse resolution $\beta > 0$, the smoothed Log-Sum-Exp onset functor $\mathcal{O}_\beta^{\mathrm{soft}}(S;\tau) = \beta^{-1}\ln\sum_{i\in S}e^{\beta\tau_i}$ satisfies $\max_{S}\tau \le \mathcal{O}_\beta^{\mathrm{soft}}(S;\tau) \le \max_{S}\tau + \beta^{-1}\ln|S|$ and converges uniformly to $\mathcal{O}_{\mathrm{onset}}(S;\tau)$ as $\beta\to\infty$.
+(ii)~For any nonempty finite path family $\mathcal{G}_\Gamma$, let $\mathcal{C}(\mathcal{G}_\Gamma)=\{c\subseteq\Omega\mid c\neq\varnothing,\;\forall\gamma\in\mathcal{G}_\Gamma,\;\gamma\cap c\neq\varnothing\}$ be its full blocking transversal family; then $\max_{\gamma\in\mathcal{G}_\Gamma}\min_{i\in\gamma}\tau_i = \min_{c\in\mathcal{C}(\mathcal{G}_\Gamma)}\max_{i\in c}\tau_i$.
+(iii)~Every normalized monotone translation-equivariant functional $\mathcal{O}$ obeys $\min\tau \le \mathcal{O}(\tau) \le \max\tau$ and $|\mathcal{O}(\tau_1)-\mathcal{O}(\tau_2)| \le \|\tau_1-\tau_2\|_\infty$.
+\end{theorem}
+
+\begin{theorem}[Dirichlet--Thomson Network Duality, Cellular $U(1)$ Gauge Sheaves \& 2D BKT RG Invariant]
+(i)~Graph Dirichlet dissipation $\mathcal{E}_c(\phi)=\frac{1}{2}\sum_{i,j}c_{ij}(\phi_i-\phi_j)^2$ is Rayleigh-monotone in $c_{ij}$; minimizing two-channel series power $c_1(1-\phi_1)^2 + c_2\phi_1^2$ over $\phi_1\in\mathbb{R}$ yields $\frac{c_1 c_2}{c_1+c_2}$ (deriving OFECT's harmonic bottleneck as a variational Schur complement), and satisfies the Thomson dual bound $(\sum_e r_e I_e^2)^{-1} \le \sum_e r_e^{-1}(\Delta\phi_e)^2$ whenever $\sum_e \Delta\phi_e I_e = 1$.
+(ii)~The Hermitian cellular gauge-sheaf form $\mathcal{Q}_w(A,\psi)=\sum_{i,j}w_{ij}\|\psi_j - e^{iA_{ij}}\psi_i\|^2$ is invariant under local $U(1)$ gauge transformations $\psi_k\mapsto e^{i\chi_k}\psi_k$, $A_{ij}\mapsto A_{ij}+\chi_j-\chi_i$, and any nowhere-vanishing flat section on an $N$-cycle forces trivial holonomy $\prod_{k=0}^{N-1}e^{iA_k}=1$.
+(iii)~Along the 2D BKT RG flow $\dot{x}=-y^2$, $\dot{y}=-xy$, the hyperbolic invariant $\mathcal{I}(\ell)=x(\ell)^2-y(\ell)^2$ satisfies $\dot{\mathcal{I}}(\ell)=0$, protecting superfluid stiffness $x(\ell)\ge\sqrt{x_0^2-y_0^2}>0$ below $T_{\mathrm{BKT}}$ and admitting the exact critical separatrix $x(\ell)=y(\ell)=\frac{x_0}{1+x_0\ell}$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig4_math_tropical_sheaf_bkt.pdf}
+\caption{Left: Maslov tropical convergence $\mathcal{O}_\beta^{\mathrm{soft}} \to \mathcal{O}_{\mathrm{onset}}$. Right: 2D BKT RG phase portrait conserving $x^2-y^2=C$ with universal Nelson--Kosterlitz stiffness jump.}
+\end{figure}
+
+\section{Part II: Six Frontier Superconductivity Applications (\texttt{S1}--\texttt{S6})}
+
+\begin{theorem}[Flat-Band Quantum Metric Rescue, Superconducting Diode Effect \& FFLO/PDW Bifurcation]
+(i)~\emph{Flat-Band Rescue}: With $T_{\mathrm{amp}}(W)=\frac{V_{\mathrm{pair}}}{W+W_0}$ and $J_{\mathrm{total}}=\kappa_v W + c_{\mathrm{geom}}g_{\mathrm{QM}}T_{\mathrm{amp}}(W)$, trivial quantum geometry ($g_{\mathrm{QM}}=0$) gives $T_{\mathrm{coh}}^*(0,0)=0$ and a dispersive dome maximum at $W^*=\sqrt{V_{\mathrm{pair}}/\kappa_v}$, whereas topological bands ($g_{\mathrm{QM}}\ge |C_{\mathrm{Chern}}|>0$) maintain $T_{\mathrm{coh}}^*(0,g_{\mathrm{QM}}) \ge \frac{c_{\mathrm{geom}}|C_{\mathrm{Chern}}|}{1+c_{\mathrm{geom}}|C_{\mathrm{Chern}}|}\frac{V_{\mathrm{pair}}}{W_0} > 0$ at strictly zero bandwidth.
+(ii)~\emph{Superconducting Diode Effect}: For $E(\varphi)=-I_1\cos\varphi+\frac{I_2}{2}\sin(2\varphi)$ ($0<4I_2\le I_1$), $I(\varphi)=E'(\varphi)=I_1\sin\varphi+I_2\cos(2\varphi)$ has exact global extrema $I_{c+}=I_1-I_2 < I_1+I_2=I_{c-}$ and diode efficiency $|\eta_{\mathrm{SDE}}|=I_2/I_1$.
+(iii)~\emph{FFLO/PDW}: For $\alpha(q)=\kappa_1 q^2 + \kappa_2 q^4$ ($\kappa_2>0$), $\kappa_1<0$ destabilizes $q=0$ to $q^*=\pm\sqrt{-\kappa_1/(2\kappa_2)}\neq 0$, raising $T_c$ by $\frac{\kappa_1^2}{4a_0\kappa_2}>0$ with vanishing half-period standing-wave sum.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig5_flatband_diode_pdw.pdf}
+\caption{Frontier superconductivity predictions: (a)~Flat-band quantum-metric rescue vs.\ conventional dome; (b)~Non-reciprocal superconducting diode current-phase relation; (c)~FFLO/PDW finite-momentum Lifshitz bifurcation.}
+\end{figure}
+
+\begin{theorem}[3-Band Chiral $s+is$ TRSB, Disorder Pair-Breaking Symmetry \& Little--Parks / Melting Laws]
+(i)~Minimizing $E_{3\mathrm{band}}(\theta_{12},\theta_{23})=J[\cos\theta_{12}+\cos\theta_{23}+\eta\cos(\theta_{12}+\theta_{23})]$ over $\mathbb{R}^2$ yields collinear $s_\pm$ $(\pi,-\pi)$ for $0<\eta\le 1/2$, Leggett mode softening $\omega_L^2=2J(1-2\eta)\to 0$ at $\eta_c=1/2$, and degenerate chiral TRSB $s\pm is$ minima $\pm(\theta^*,\theta^*)$ ($\theta^*=\arccos(-\frac{1}{2\eta})$, $\sin\theta^*>0$) for $\eta>1/2$.
+(ii)~Non-magnetic disorder pair-breaking $\Gamma_{\mathrm{pb}}(\Delta)=\gamma_{\mathrm{imp}}\sum_i w_i(\Delta_i-\langle\Delta\rangle_w)^2 \ge 0$ vanishes iff $\Delta$ is uniform $s$-wave (Anderson's theorem) and saturates maximally when $\langle\Delta\rangle_w=0$ ($d_{x^2-y^2}$, $s_\pm$).
+(iii)~Little--Parks fluxoid shifts satisfy $\delta T_c(m+\frac{1}{2},n)\ge \Lambda_{\mathrm{LP}}/4 > 0$ for all $n\in\mathbb{Z}$, and first-order vortex-lattice melting obeys $L = T_m\Delta S = -T_m(dH_m/dT)\Delta M > 0$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig6_trsb_leggett_disorder_lp.pdf}
+\caption{(a)~3-band $s_\pm \to s+is$ TRSB transition and Leggett collective-mode softening at $\eta_c=1/2$; (b)~Anderson $s$-wave disorder immunity vs.\ nodal/$s_\pm$ collapse; (c)~Little--Parks half-flux cusps.}
+\end{figure}
+
+\end{document}

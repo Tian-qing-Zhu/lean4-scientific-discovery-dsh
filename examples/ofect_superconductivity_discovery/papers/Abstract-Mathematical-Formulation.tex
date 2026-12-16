@@ -1,0 +1,88 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\title{\textbf{Observation-Fibered Two-Scale Emergent Coherence Theory (OFECT)}\\[4pt]
+\large An Axiomatic, Variational, and Cohomological Mathematical Formulation Grounded in High-Temperature Superconductivity (1986--2026) and General Scientific Phenomena}
+\author{Machine-Verified in Lean 4.35 + Mathlib4\\
+\small \texttt{ObservationFiberedTransitionTheory.lean} (15 Theorems, Zero \texttt{sorry})}
+\date{16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Motivated by 56 experimental investigations across cuprates, iron-based superconductors, nickelates, compressed hydrides, and $\mathrm{MgB}_2$, we formulate an abstract mathematical theory---\emph{Observation-Fibered Two-Scale Emergent Coherence Theory} (OFECT)---that separates intrinsic multi-scale physical dynamics from epistemic measurement functors and preparation histories. Every theorem is machine-checked in the Lean 4 kernel from standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and applies universally to multi-scale emergent phenomena across physics, chemical catalysis, percolation, network reliability, population competition, hysteresis, and driven non-equilibrium systems.
+\end{abstract}
+
+\section{Fibered Control--Preparation Space and Two-Scale Order Field}
+
+\begin{definition}[Control--Preparation Fiber and Spatial Cell Complex]
+An experimental configuration lies in $\mathcal{E} = \mathcal{C}_{\mathrm{ctrl}} \times \mathcal{H}_{\mathrm{int}}$, pairing instantaneous external controls $u = (T, P, H, J_{\mathrm{bias}}) \in \mathbb{R}_{>0}\times\mathbb{R}_{\ge 0}^3$ with slow/quenched internal memory variables $\eta \in \mathcal{H}_{\mathrm{int}}$ (stoichiometric ordering, trapped flux, baric quench strain, surface capping). A heterogeneous specimen is a weighted finite domain $\mathcal{S} = (\Omega, \mu, \mathcal{G}_\Gamma)$ with positive extensive measure $\mu : \Omega \to \mathbb{R}_{>0}$ and terminal-connecting path family $\mathcal{G}_\Gamma \subseteq 2^\Omega \setminus \{\varnothing\}$ induced by contact placement $\Gamma$, supporting a complex multi-band order field $\Psi_x = \{\Delta_{x,\alpha} e^{i\theta_x}\}_{\alpha=1}^K \in \mathbb{C}^K$ and competing secondary order $\phi_x \in \mathbb{R}$.
+\end{definition}
+
+\begin{theorem}[Two-Scale Harmonic Bottleneck, Dilute Linearity \& Strict Curvatures]
+Over $(T_{\mathrm{amp}}, \tau_{\mathrm{rel}}, \alpha_P, \beta_B) \in \mathbb{R}_{>0}^4$ with effective stiffness $J_{\mathrm{eff}}(P) = J_0 + \alpha_P P$, the dissipative balance
+\[
+\tau_{\mathrm{rel}}\,T_{\mathrm{amp}}\,\frac{dT_{\mathrm{coh}}}{dt} = (J_0 + \alpha_P P)(T_{\mathrm{amp}} - T_{\mathrm{coh}}) - T_{\mathrm{amp}}(1 + \beta_B H)\,T_{\mathrm{coh}}
+\]
+admits a unique stationary equilibrium
+\[
+T_{\mathrm{coh}}^*(J_0, P, H) = \left(\frac{1}{T_{\mathrm{amp}}} + \frac{1 + \beta_B H}{J_0 + \alpha_P P}\right)^{-1} = \frac{\Pi_{\mathrm{stiff}}}{1 + \Pi_{\mathrm{stiff}}}\,T_{\mathrm{amp}}, \qquad \Pi_{\mathrm{stiff}} := \frac{J_0 + \alpha_P P}{T_{\mathrm{amp}}(1 + \beta_B H)},
+\]
+satisfying: (i) $0 \le T_{\mathrm{coh}}^* < T_{\mathrm{amp}}$ with $\lim_{J_0\to\infty} T_{\mathrm{coh}}^* = T_{\mathrm{amp}}$; (ii) unit-slope dilute onset $\lim_{J_0\to 0^+} T_{\mathrm{coh}}^*(J_0,0,0)/J_0 = 1$; (iii) strict concavity on $[0,\infty)$ in $J_0$ and $P$ (with $T_{\mathrm{coh}}^*(0,P,0)>0$ for $P>0$); (iv) strict convexity on $[0,\infty)$ in $H$; and (v) monotone isotope ordering on fixed $(J_0, P, H)$ fibers that is violated under unfixed pressures $P_1 \neq P_2$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig1_two_scale_crossover.pdf}
+\caption{Left: Universal two-scale harmonic curve $T_{\mathrm{coh}}^*/T_{\mathrm{amp}} = \Pi_{\mathrm{stiff}}/(1+\Pi_{\mathrm{stiff}})$ spanning 2D stiffness-limited films and bulk coincidence superconductors. Right: Single-specimen $44\,\mathrm{K}$ gap--resistance separation on 1UC $\mathrm{FeSe/SrTiO_3}$.}
+\end{figure}
+
+\section{Phase-Blind Spectroscopy, Multi-Band Synchronization \& Competing Orders}
+
+\begin{theorem}[Spinor Phase Blindness \& Multi-Band Gap Synchronization]
+The $2\times 2$ complex pairing operator $\mathcal{H}(\xi,\Delta) = \bigl(\begin{smallmatrix}\xi & \Delta \\ \Delta^* & -\xi\end{smallmatrix}\bigr)$ satisfies $\mathcal{H}^\dagger = \mathcal{H}$, $\mathcal{H}^2 = (\xi^2 + |\Delta|^2)I_2$, and $U(\theta)\mathcal{H}(\xi,\Delta)U(\theta)^\dagger = \mathcal{H}(\xi, e^{i\theta}\Delta)$ with $|e^{i\theta}\Delta|^2 = |\Delta|^2$, making single-particle energy gaps blind to macroscopic phase disorder. For $K \ge 1$ Fermi sheets coupled by $M_{\alpha\beta} > 0$, non-negative gaps $\Delta_\alpha = \sum_\beta M_{\alpha\beta}\Delta_\beta$ obey $(\exists\alpha,\Delta_\alpha > 0) \iff (\forall\alpha,\Delta_\alpha > 0)$ while permitting distinct gap magnitudes (e.g., $12\,\mathrm{meV}$ and $6\,\mathrm{meV}$ in $\mathrm{Ba_{0.6}K_{0.4}Fe_2As_2}$).
+\end{theorem}
+
+\begin{theorem}[Variational Competing-Order Cusp Reversal \& High-Field Revival]
+Minimizing the biquadratic free energy $\mathcal{F}(u,v;T,H) = -[a_{\mathrm{sc}}(T_c(H)-T) + \frac{\gamma}{\beta_2}a_2(T_{\mathrm{comp}}-T)]u + \frac{\beta_1}{2}u^2 - a_2(T_{\mathrm{comp}}-T)v + \frac{\beta_2}{2}v^2 + \gamma u v$ over $(u,v)\in[0,\infty)^2$ ($\Delta_\beta = \beta_1\beta_2-\gamma^2 > 0$) yields $v^*(T) = a_2(T_{\mathrm{comp}}-T)/\beta_2$ growing on cooling for $T_c(H) \le T < T_{\mathrm{comp}}$, a continuous cusp turnaround at $T = T_c(H)$ with cooling suppression ($\partial_T v^* > 0$) below $T_c(H)$ whenever $\beta_2\gamma a_{\mathrm{sc}} > a_2\Delta_\beta$, and low-temperature competing-order revival ($\partial_H v^* > 0$) as magnetic field suppresses $T_c(H)$.
+\end{theorem}
+
+\section{Epistemic Observation Functors, Protocol Semigroup, $\mathbb{Z}_2$ Holonomy \& Transients}
+
+\begin{theorem}[Resistor-Network Percolation, Modality Lattice, Rank Reversal \& Contact Shift]
+Define $\mathcal{O}_{\mathrm{series}} = \min_\Omega \tau$, $\mathcal{O}_{\mathrm{perc}}(\Gamma) = \max_{\gamma\in\mathcal{G}_\Gamma}\min_\gamma \tau$, $\mathcal{O}_{\mathrm{bulk}} = (\sum \mu_x\tau_x)/(\sum \mu_x)$, and $\mathcal{O}_{\mathrm{onset}} = \max_\Omega \tau$. Then:
+(i) a zero-resistance terminal path exists at $T$ iff $T \le \mathcal{O}_{\mathrm{perc}}(\Gamma)$;
+(ii) $\mathcal{O}_{\mathrm{series}} \le \{\mathcal{O}_{\mathrm{perc}}, \mathcal{O}_{\mathrm{bulk}}\} \le \mathcal{O}_{\mathrm{onset}} \le \mathcal{O}_{\mathrm{spec}}$, collapsing when $\tau$ is uniform;
+(iii) filamentary paths admit $\mathcal{O}_{\mathrm{perc}} = T_{\mathrm{high}}$ while $\mathcal{O}_{\mathrm{bulk}} < T_{\mathrm{low}} + \varepsilon$;
+(iv) $(\mathrm{La,Pr})_3\mathrm{Ni}_2\mathrm{O}_7$ films $\mathrm{S1}\;(63,30\,\mathrm{K})$ vs.\ $\mathrm{S2}\;(56,37\,\mathrm{K})$ strictly reverse rank between $\mathcal{O}_{\mathrm{onset}}$ and $\mathcal{O}_{\mathrm{perc}}$, ruling out any monotone scalar material ranking; and
+(v) permuting leads $\Gamma_A \leftrightarrow \Gamma_B$ on an unchanged specimen shifts $\mathcal{O}_{\mathrm{perc}}$ ($244$ vs.\ $220\,\mathrm{K}$) at invariant $\mathcal{O}_{\mathrm{bulk}}$ and $\mathcal{O}_{\mathrm{onset}}$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig2_modality_lattice_reversal.pdf}
+\caption{Left: Criterion rank-order reversal between $(\mathrm{La,Pr})_3\mathrm{Ni}_2\mathrm{O}_7$ films S1 and S2. Right: Observation functor sandwich in $22\,\mathrm{m}$ $\mathrm{SmBCO}$ tape, $\mathrm{La_3Ni_2O_7}$ NV-transport mapping, and fixed-specimen $(\mathrm{La,Y})\mathrm{H_{10}}$ contact permutation.}
+\end{figure}
+
+\begin{theorem}[Protocol Non-Commutativity, Continuum $\mathbb{Z}_2$ Half-Flux \& Ultrafast Transient Decay]
+(i) Cooling and field operators commute iff pinning or field vanishes ($\mathsf{Field}_H \circ \mathsf{Cool}_k = \mathsf{Cool}_k \circ \mathsf{Field}_H \iff k=0 \lor H=0$), and $4.2\,\mathrm{K}$ decompression traps metastable baric distortion $\eta_P > 0$ that partially relaxes at $300\,\mathrm{K}$.
+(ii) Under $d$-wave sign reversal $\psi(\alpha,\theta+\pi/2)=-\psi(\alpha,\theta)$, minimizing continuum Josephson energy over all island phases $(\theta_1,\theta_2)\in\mathbb{R}^2$ gives $E_{3\pi}(0,\theta_1,\theta_2) \ge \frac{3}{2}J > 0$ at zero flux vs.\ $E_{3\pi}(\pm\pi,\pm\pi,0)=0$ at spontaneous half-flux $\Phi=\pm\Phi_0/2$ (reversed in the 2-junction control), while modulus-only spectroscopy annihilates $H^1(G;\mathbb{Z}_2)$.
+(iii) Post-pulse transients $\Delta B(t)=\Delta B_0 e^{-\Gamma t}$ satisfy $\Delta B(t)>0$ at finite picosecond delays yet obey $\lim_{t\to\infty}\Delta B(t)=0$ and vanishing ergodic DC average $\lim_{\mathcal{T}\to\infty}\mathcal{T}^{-1}\int_0^{\mathcal{T}}\Delta B(t)\,dt = 0$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{../figures/fig3_competing_order_quench_transient.pdf}
+\caption{Left: Variational CDW cusp at $67\,\mathrm{K}$ and $17\,\mathrm{T}$ revival in $\mathrm{YBa_2Cu_3O_{6.67}}$. Center: Continuum Josephson ring energy for 3-junction frustrated ($\mathcal{W}=-1$) vs.\ 2-junction unfrustrated ($\mathcal{W}=+1$) rings. Right: Driven $1\,\mathrm{ps}$ transient vs.\ stationary phase.}
+\end{figure}
+
+\end{document}
