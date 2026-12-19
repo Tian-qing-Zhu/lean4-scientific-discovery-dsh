@@ -56,6 +56,9 @@ ELAN_BIN = Path.home() / ".elan" / "bin"
 if ELAN_BIN.is_dir() and str(ELAN_BIN) not in os.environ.get("PATH", ""):
     os.environ["PATH"] = f"{ELAN_BIN}:{os.environ.get('PATH', '')}"
 
+import derivation_pedagogy_compiler as dpc
+import dual_gear_policy as dgp
+import experimental_data_curator as edc
 import harness2_rsi_manager as h2
 import hybrid_spec_enhancer as hse
 import lean4_proof_gatekeeper as pg
@@ -63,11 +66,12 @@ import lean4_spec_compiler as sc
 import literature_boundary_firewall as lbf
 import phenomenon_atlas_unifier as pau
 import physics_epistemic_engine as pee
+import research_problem_compass as rpc
 import scientific_lean_harness as slh
 import superagent_orchestrator as so
 import triage_gatekeeper as tg
 
-ENGINE_VERSION = "2.5.0-physics"
+ENGINE_VERSION = "2.6.0-dual-gear"
 
 
 def _now_iso() -> str:
@@ -118,6 +122,19 @@ def _exclusive_rsi_lock(tree_dir: Path = h2.DEFAULT_RSI_TREE_DIR) -> Iterator[h2
         try:
             mgr = h2.Harness2RSIManager(tree_dir=tree_dir, project_root=ENGINE_DIR)
             yield mgr
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+@contextmanager
+def _exclusive_library_commit_lock(lean_ws: Path) -> Iterator[None]:
+    """Short-scoped formal library publication lock kept outside `_exclusive_rsi_lock` (`P1-03-4`)."""
+    lean_ws.mkdir(parents=True, exist_ok=True)
+    lock_file = lean_ws / ".scidiscovery_publish.lock"
+    with lock_file.open("w", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
         finally:
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
@@ -262,6 +279,7 @@ def cmd_init_run(args: argparse.Namespace) -> int:
         "state/immutable_specs",
         "state/astra_workers",
         "atlas/staged_records",
+        "stage_pre_data",
         "stage0_raw",
         "stage1_triage",
         "stage1_unify",
@@ -310,6 +328,7 @@ def cmd_init_run(args: argparse.Namespace) -> int:
             table = (
                 "| 任务阶段 | 角色 / 模型路由 | 状态 | 确定性门禁结果 | 关键产物 | 一句话结论 |\n"
                 "|---|---|---|---|---|---|\n"
+                "| P0 混乱实验数据预整编与 H/O 有效区间 | `0-Token Curator + Gemini 4` | 按需/待检 | – | `00-实验数据预整编方案.md` | 原始数据混乱时先行整编确认 |\n"
                 "| A1 状态空间注册 | `registry-architect` (`Gemini 4`) | 排队 | – | `state_space_registry.json` | – |\n"
                 "| A2 并行文献现象抽取 | `atlas-extractor` (`Gemini 4` 并行) | 排队 | – | `phenomenon_atlas.jsonl` | – |\n"
                 "| A3 <=6KB 充分基与包含格编译 | `0-Token SymPy` | 排队 | – | `sufficient_phenomenon_basis.json` | – |\n"
@@ -323,6 +342,7 @@ def cmd_init_run(args: argparse.Namespace) -> int:
             table = (
                 "| 任务阶段 | 角色 / 模型路由 | 状态 | 确定性门禁结果 | 关键产物 | 一句话结论 |\n"
                 "|---|---|---|---|---|---|\n"
+                "| P0 混乱实验数据预整编与 H/O 有效区间 | `0-Token Curator + Gemini 4` | 按需/待检 | – | `00-实验数据预整编方案.md` | 原始数据混乱时先行整编确认 |\n"
                 "| T1 Stage 0.1 目标锚定 | `seed-anchor` (`Gemini 4`) | 排队 | – | `PhenomenonTargetCard.locked.json` | – |\n"
                 "| T2 Stage 0.2 多探针 Probe-Compose 防火墙 | `lit-search` (`Gemini 4` + `c5` 记忆) | 排队 | – | `compressed_frontier_packet.json` | – |\n"
                 "| T3 Stage 1 双盲分诊与裁决 | `blind-critic` (`GPT-6.2-Astra xhigh`) | 排队 | – | `round_1_decision.json` | – |\n"
@@ -443,6 +463,28 @@ def _build_rsi_prover_guidance_section(
     return ("\n\n" + "\n\n".join(blocks) + "\n") if blocks else ""
 
 
+def _build_pre_seed_curation_section(run_dir: Path) -> str:
+    rep_p = run_dir / "stage_pre_data" / "curation_report.json"
+    if not rep_p.exists():
+        return ""
+    rep = _load_json(rep_p)
+    compact = {
+        "selected_roles": rep.get("selected_roles"),
+        "effective_physical_window": rep.get("effective_physical_window"),
+        "hysteresis_diagnosis": rep.get("hysteresis_diagnosis"),
+        "preliminary_invariants_diagnosis": rep.get("preliminary_invariants_diagnosis"),
+        "curation_warnings_for_physicist": rep.get("curation_warnings_for_physicist"),
+        "curated_empirical_dataset": rep.get("curated_empirical_dataset"),
+    }
+    return (
+        "\n## STAGE 0.0 PRE-CURATED EXPERIMENTAL DATA & `H/O` EFFECTIVE PHYSICAL WINDOW\n"
+        "- Restrict target domain bounds and geometry invariants strictly to `x_effective_physical_range`; "
+        "NEVER anchor `+oo` saturation onto stripped ADC/compliance rail-clipping points!\n"
+        f"- Curated Plan: `{run_dir / 'stage_pre_data' / '00-实验数据预整编方案.md'}`\n"
+        f"```json\n{json.dumps(compact, indent=2, ensure_ascii=False)}\n```\n"
+    )
+
+
 def _render_role_prompt(
     run_dir: Path,
     state: Dict[str, Any],
@@ -464,6 +506,7 @@ def _render_role_prompt(
     if role == "registry_architect":
         seed_files = [str(p.resolve()) for p in (seed_papers or [])]
         draft_reg = run_dir / "atlas" / "state_space_registry.draft.json"
+        pre_curation_sec = _build_pre_seed_curation_section(run_dir)
         body = (
             f"# AIR-GAPPED TEAMMATE CHARTER: `registry-architect` (Stage -1.0)\n\n"
             f"## MISSION\n"
@@ -473,7 +516,8 @@ def _render_role_prompt(
             f"- DO NOT call `web_search`.\n"
             f"- Write valid JSON strictly conforming to `StateSpaceRegistry` to:\n"
             f"  `{draft_reg}`\n\n"
-            f"## RESEARCH FOCUS\n{research_focus or phenomenon or 'Shared state space for multi-regime phenomenon unification.'}\n\n"
+            f"## RESEARCH FOCUS\n{research_focus or phenomenon or 'Shared state space for multi-regime phenomenon unification.'}\n"
+            f"{pre_curation_sec}\n"
             f"## REQUIRED JSON SCHEMA (`StateSpaceRegistry`)\n```json\n{json.dumps(u_schemas['StateSpaceRegistry'], indent=2)}\n```\n"
         )
         return body, "registry"
@@ -486,6 +530,7 @@ def _render_role_prompt(
         staged_dir = run_dir / "atlas" / "staged_records"
         staged_dir.mkdir(parents=True, exist_ok=True)
         staged_out = staged_dir / f"{re.sub(r'[^A-Za-z0-9_]+', '_', paper_file.stem)[:40]}.record.json"
+        pre_curation_sec = _build_pre_seed_curation_section(run_dir)
         body = (
             f"# AIR-GAPPED PARALLEL TEAMMATE CHARTER: `atlas-extractor` (Stage -1.1 — O(1) Streaming Ingestion)\n\n"
             f"## NON-NEGOTIABLE ISOLATION & CONCURRENCY RULES\n"
@@ -493,7 +538,8 @@ def _render_role_prompt(
             f"2. DO NOT read other papers, DO NOT touch `{atlas_dir / pau.ATLAS_JSONL_FILENAME}`, and DO NOT use `web_search`.\n"
             f"3. Align all paper-local symbols & units (e.g. `kPa -> 1000 * P`, `bar -> 100000 * P`) into `state_space_registry` below. NEVER mutate the `role` or `si_dimensions` of existing canonical symbols!\n"
             f"4. Write ONLY valid JSON strictly conforming to `LocalPhenomenonRecord` to your dedicated lock-free staging file:\n"
-            f"   `{staged_out}`\n\n"
+            f"   `{staged_out}`\n"
+            f"{pre_curation_sec}\n"
             f"## SYSTEM PROMPT (`atomic_phenomenon_extractor_system.txt`)\n```text\n{u_prompts['atomic_phenomenon_extractor_system.txt']}\n```\n\n"
             f"## LOCKED `state_space_registry`\n```json\n{json.dumps(registry, indent=2, ensure_ascii=False)}\n```\n\n"
             f"## REQUIRED JSON SCHEMA (`LocalPhenomenonRecord`)\n```json\n{json.dumps(u_schemas['LocalPhenomenonRecord'], indent=2)}\n```\n"
@@ -637,6 +683,7 @@ def _render_role_prompt(
     if role == "seed_anchor":
         out_json_path = run_dir / "stage0_raw" / "target_card_draft.json"
         seed_files = [str(p.resolve()) for p in (seed_papers or [])]
+        pre_curation_sec = _build_pre_seed_curation_section(run_dir)
         body = (
             f"# AIR-GAPPED TEAMMATE CHARTER: `seed-anchor` (Stage 0.1)\n\n"
             f"## NON-NEGOTIABLE ISOLATION RULES\n"
@@ -644,7 +691,8 @@ def _render_role_prompt(
             f"2. DO NOT call `web_search` or `web_fetch`. Freeze the target BEFORE any external search.\n"
             f"3. Write your final valid JSON strictly conforming to `PhenomenonTargetCard` to:\n"
             f"   `{out_json_path}`\n\n"
-            f"## RESEARCH FOCUS\n{research_focus or 'Extract primary macroscopic observable, 7D SI units, geometry invariants, falsified baselines, and de-jargoned two-ring search plan.'}\n\n"
+            f"## RESEARCH FOCUS\n{research_focus or 'Extract primary macroscopic observable, 7D SI units, geometry invariants, falsified baselines, and de-jargoned two-ring search plan.'}\n"
+            f"{pre_curation_sec}\n"
             f"## SYSTEM PROMPT (`seed_paper_anchor_system.txt`)\n```text\n{f_prompts['seed_paper_anchor_system.txt']}\n```\n\n"
             f"## REQUIRED JSON SCHEMA (`PhenomenonTargetCard`)\n```json\n{json.dumps(f_schemas['PhenomenonTargetCard'], indent=2)}\n```\n"
         )
@@ -1584,6 +1632,14 @@ def cmd_lock_lean_workspace(args: argparse.Namespace) -> int:
 
     backup_spec = run_dir / "state" / "immutable_specs" / f"{pid}.LockedSpec.lean"
     backup_spec.write_text((cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8"), encoding="utf-8")
+    if comp_res.get("fidelity_manifest"):
+        _save_json(
+            run_dir / "state" / "immutable_specs" / f"{pid}.fidelity.json",
+            {
+                "obligation_sha256": comp_res.get("obligation_sha256"),
+                "fidelity_manifest": comp_res["fidelity_manifest"],
+            },
+        )
 
     state["phase"] = "stage2_workspace_locked"
     _save_state(run_dir, state, f"Locked Lean 4 workspace for {pid} [spec_sha256:{lock_rec['locked_spec_file_sha256'][:12]}]")
@@ -1713,6 +1769,14 @@ def cmd_compile_and_lock_spec(args: argparse.Namespace) -> int:
 
     backup_spec = run_dir / "state" / "immutable_specs" / f"{pid}.LockedSpec.lean"
     backup_spec.write_text((cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8"), encoding="utf-8")
+    if comp_res.get("fidelity_manifest"):
+        _save_json(
+            run_dir / "state" / "immutable_specs" / f"{pid}.fidelity.json",
+            {
+                "obligation_sha256": comp_res.get("obligation_sha256"),
+                "fidelity_manifest": comp_res["fidelity_manifest"],
+            },
+        )
 
     # Pre-export Attempt 1 Prover prompt (already enriched with c6/c7/lemmas!)
     prover_role = "unified_lean_prover" if is_unified else "lean_prover"
@@ -1740,6 +1804,8 @@ def cmd_compile_and_lock_spec(args: argparse.Namespace) -> int:
             "action": "LOCKED_READY_FOR_PROVER",
             "track": comp_res["track"],
             "is_unified_multi_regime": is_unified,
+            "obligation_sha256": comp_res.get("obligation_sha256"),
+            "fidelity_manifest": comp_res.get("fidelity_manifest"),
             "coupled_full_domain_regimes": comp_res.get("coupled_full_domain_regimes"),
             "proposal_id": pid,
             "workspace_dir": str(cand_ws),
@@ -1782,6 +1848,7 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
     run_dir: Path = args.run_dir.resolve()
     state = _load_state(run_dir)
     pid = args.proposal_id
+    gear = dgp.normalize_gear(getattr(args, "gear", "explore"))
     lean_root = _resolve_lean_root(args.lean_project_root)
 
     single_contract_p = run_dir / "state" / "contracts" / f"{pid}.contract.json"
@@ -1798,7 +1865,9 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"No single or unified contract found for '{pid}' in {run_dir / 'state' / 'contracts'}.")
 
     cand_ws = run_dir / "stage2_lean" / pid
+    spec_file = cand_ws / pg.LOCKED_SPEC_FILENAME
     cand_file = cand_ws / pg.CANDIDATE_FILENAME
+    cur_spec_src = spec_file.read_text(encoding="utf-8") if spec_file.exists() else ""
     cur_cand_src = cand_file.read_text(encoding="utf-8") if cand_file.exists() else ""
 
     report = pg.audit_candidate_proof(
@@ -1806,6 +1875,7 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
         expected_observable_sha256=expected_sha,
         timeout_sec=args.timeout,
         lean_project_root=lean_root,
+        clean_rebuild=(gear == "strict-release"),
     )
 
     if report["status"] == "LOCK_TAMPERED":
@@ -1817,22 +1887,45 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
             locked_spec_path.write_text(backup_spec.read_text(encoding="utf-8"), encoding="utf-8")
             os.chmod(locked_spec_path, 0o444)
 
-    # Parse structured `⊢` goal states & update Harness² RSI win-rates / post-repair reflection
+    # Parse structured `⊢` goal states, Two-Strike Stuck-Goal check (`P1-04`), & idempotent RSI outcome
     rsi_att_p = cand_ws / f"rsi_attempt_{args.attempt}.json"
     retrieved_ids: List[str] = _load_json(rsi_att_p).get("retrieved_ids", []) if rsi_att_p.exists() else []
     quarantined_rules: List[str] = []
     rsi_learned: List[str] = []
     parsed_diags_dicts: List[Dict[str, Any]] = []
+    failure_classification: Optional[Dict[str, Any]] = None
+    prev_fps: List[str] = list((state.get("goal_fingerprints") or {}).get(pid, []))
 
     if not report["passed"]:
         (cand_ws / f"candidate_failed_attempt_{args.attempt}.lean").write_text(cur_cand_src, encoding="utf-8")
         raw_err_text = "\n".join(report.get("errors", []))
         parsed_diags = slh.parse_lean_compiler_diagnostics(raw_err_text)
         parsed_diags_dicts = [dataclasses.asdict(d) for d in parsed_diags]
+        failure_classification = dgp.classify_and_fingerprint_attempt_failure(
+            locked_spec_sha256=dgp.sha256_text(cur_spec_src),
+            gatekeeper_report=report,
+            parsed_diagnostics=parsed_diags_dicts,
+            previous_fingerprints=prev_fps,
+        )
+        if failure_classification["failure_kind"] == "unsolved_proof_goal":
+            state.setdefault("goal_fingerprints", {}).setdefault(pid, []).append(
+                failure_classification["goal_fingerprint"]
+            )
+
+    attempt_key = f"{run_dir.name}::{pid}::a{args.attempt}::{dgp.sha256_text(cur_cand_src)[:16]}"
+    is_infra_fault = bool(
+        failure_classification and failure_classification.get("failure_kind") == "infrastructure_fault"
+    )
+    tcb_manifest_sha = dgp.sha256_canonical(h2.compute_tcb_manifest(ENGINE_DIR))
 
     with _exclusive_rsi_lock() as rsi:
         if retrieved_ids:
-            quarantined_rules = rsi.record_retrieval_outcome(retrieved_ids, passed=bool(report["passed"]))
+            quarantined_rules = rsi.record_retrieval_outcome(
+                retrieved_ids,
+                passed=bool(report["passed"]),
+                attempt_key=attempt_key,
+                is_infrastructure_fault=is_infra_fault,
+            )
         if report["passed"] and args.attempt > 1:
             prev_failed_src_p = cand_ws / f"candidate_failed_attempt_{args.attempt - 1}.lean"
             prev_audit_p = cand_ws / f"audit_attempt_{args.attempt - 1}.json"
@@ -1855,16 +1948,62 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
             d_lines.append(f"  * Line {d['line']}:{d['column']} [{d['category']}]: {d['headline']}")
             if d.get("goal_state"):
                 d_lines.append("    Goal state:\n      " + "\n      ".join(d["goal_state"].splitlines()[-6:]))
-        directive = "\n".join(d_lines)[:3200]
+        if failure_classification and failure_classification.get("strategy_switch_directive"):
+            d_lines.append("\n" + failure_classification["strategy_switch_directive"])
+        directive = "\n".join(d_lines)[:3600]
     else:
         directive = so.superagent_distill_lean_failure(report, args.attempt, args.max_attempts)
+        if failure_classification and failure_classification.get("strategy_switch_directive"):
+            directive = f"{directive}\n\n{failure_classification['strategy_switch_directive']}"[:3600]
+
+    fid_p = run_dir / "state" / "immutable_specs" / f"{pid}.fidelity.json"
+    fid_manifest = (
+        _load_json(fid_p).get("fidelity_manifest")
+        if fid_p.exists()
+        else {
+            "fidelity_status": "full",
+            "linked_regimes": len(contract["verified_regime_obligations"]) if is_unified else 1,
+            "required_regimes": len(contract["verified_regime_obligations"]) if is_unified else 1,
+            "pending_regimes": [],
+            "requires_second_reviewer_signoff": not fid_p.exists(),
+        }
+    )
+
+    proof_receipt: Optional[Dict[str, Any]] = None
+    if report["passed"]:
+        proof_receipt = dgp.issue_proof_receipt(
+            proposal_id=pid,
+            is_unified_multi_regime=is_unified,
+            locked_spec_source=cur_spec_src,
+            candidate_source=cur_cand_src,
+            observable_or_atlas_sha256=expected_sha,
+            gatekeeper_report=report,
+            tcb_manifest_sha256=tcb_manifest_sha,
+            fidelity_manifest=fid_manifest,
+            second_reviewer_signed=bool(getattr(args, "second_reviewer_signed", False)),
+            receipt_store_dir=run_dir / "state" / "proof_receipts",
+        )
+        state.setdefault("proof_receipts", {})[pid] = proof_receipt["receipt_id"]
+
+    claim_rec = dgp.derive_scientific_claim_record(
+        claim_id=f"claim_{pid}",
+        gear=gear,
+        formal_passed=bool(report["passed"]),
+        receipt_id=proof_receipt["receipt_id"] if proof_receipt else None,
+        used_physical_postulates=report.get("used_physical_postulates", []),
+        fidelity_manifest=fid_manifest,
+    )
 
     report["attempt"] = args.attempt
+    report["gear"] = gear
     report["is_unified_multi_regime"] = is_unified
     report["parsed_diagnostics"] = parsed_diags_dicts
+    report["failure_classification"] = failure_classification
     report["distilled_repair_directive"] = directive
     report["rsi_quarantined_rules"] = quarantined_rules
     report["rsi_learned_entries"] = rsi_learned
+    report["proof_receipt_id"] = proof_receipt["receipt_id"] if proof_receipt else None
+    report["claim_record"] = claim_rec
     _save_json(cand_ws / f"audit_attempt_{args.attempt}.json", report)
 
     winning_prov: Optional[Any] = None
@@ -1900,12 +2039,31 @@ def cmd_audit_lean(args: argparse.Namespace) -> int:
         + (f" [RSI learned: {rsi_learned}]" if rsi_learned else ""),
     )
 
+    audit_envelope = dgp.build_audit_result(
+        command="audit-lean",
+        gear=gear,
+        required_checks=["lock_intact", "static_exploit_free", "lean_kernel_typecheck", "axioms_complete_and_permitted"],
+        observed_checks={
+            "lock_intact": report["status"] != "LOCK_TAMPERED",
+            "static_exploit_free": report["status"] != "STATIC_EXPLOIT_BLOCKED",
+            "lean_kernel_typecheck": report["status"] != "TYPECHECK_FAILED",
+            "axioms_complete_and_permitted": bool(report["passed"]),
+        },
+        failure_codes=[] if report["passed"] else [report["status"]],
+        evidence_refs={"receipt_id": proof_receipt["receipt_id"]} if proof_receipt else {},
+        summary=claim_rec["allowed_claim_zh"],
+    )
+
     _print_out(
         {
             "ok": bool(report["passed"]),
+            "gear": gear,
+            "audit_result": audit_envelope,
             "proposal_id": pid,
             "is_unified_multi_regime": is_unified,
             "attempt": args.attempt,
+            "proof_receipt": proof_receipt,
+            "claim_record": claim_rec,
             "rsi_learned_entries": rsi_learned,
             "rsi_quarantined_rules": quarantined_rules,
             "report": report,
@@ -1921,19 +2079,50 @@ def cmd_commit_theory(args: argparse.Namespace) -> int:
     state = _load_state(run_dir)
     pid = args.proposal_id
     theory_name = args.theory_name
-
-    if pid not in state.get("verified_proposals", []) and not args.force:
-        _print_out(
-            {
-                "ok": False,
-                "error": f"Proposal '{pid}' has not passed `audit-lean` yet (verified={state.get('verified_proposals', [])}).",
-            }
-        )
-        return 1
+    gear = dgp.normalize_gear(getattr(args, "gear", "explore"))
 
     cand_ws = run_dir / "stage2_lean" / pid
     spec_src = (cand_ws / pg.LOCKED_SPEC_FILENAME).read_text(encoding="utf-8")
     cand_src = (cand_ws / pg.CANDIDATE_FILENAME).read_text(encoding="utf-8")
+
+    receipt_ptr = run_dir / "state" / "proof_receipts" / f"{pid}.latest_receipt.json"
+    receipt_obj = _load_json(receipt_ptr) if receipt_ptr.exists() else None
+    tcb_manifest_sha = dgp.sha256_canonical(h2.compute_tcb_manifest(ENGINE_DIR))
+
+    receipt_check = dgp.verify_proof_receipt_for_commit(
+        receipt=receipt_obj,
+        live_locked_spec_source=spec_src,
+        live_candidate_source=cand_src,
+        expected_tcb_manifest_sha256=tcb_manifest_sha,
+        gear=gear,
+    )
+
+    if not receipt_check["valid"]:
+        # `P0-04`: `--force` can ONLY export a draft file, NEVER smuggle unverified/modified bytes into `SciDiscovery/Theories/`!
+        if args.force and gear != "strict-release":
+            draft_dir = run_dir / "stage2_lean" / "draft_exports"
+            draft_dir.mkdir(parents=True, exist_ok=True)
+            draft_p = draft_dir / f"{theory_name}.draft.lean"
+            draft_p.write_text(f"-- UNVERIFIED DRAFT EXPORT ({receipt_check['reason']})\n\n{spec_src}\n\n{cand_src}\n", encoding="utf-8")
+            _print_out(
+                {
+                    "ok": False,
+                    "draft_exported": True,
+                    "draft_file_path": str(draft_p),
+                    "receipt_verification": receipt_check,
+                    "error": f"Formal library commit blocked ({receipt_check['failure_codes']}); `--force` exported draft only.",
+                }
+            )
+            return 1
+        _print_out(
+            {
+                "ok": False,
+                "gear": gear,
+                "receipt_verification": receipt_check,
+                "error": receipt_check["reason"],
+            }
+        )
+        return 1
 
     unified_cp = run_dir / "state" / "contracts" / f"{pid}.unified_contract.json"
     single_cp = run_dir / "state" / "contracts" / f"{pid}.contract.json"
@@ -1941,11 +2130,13 @@ def cmd_commit_theory(args: argparse.Namespace) -> int:
     num_regimes = len(_load_json(unified_cp)["verified_regime_obligations"]) if is_unified else 0
 
     lean_ws = (args.lean_workspace.resolve() if args.lean_workspace else SCIDISCOVERY_LEAN_WORKSPACE.resolve())
-    with _exclusive_rsi_lock() as rsi:
+
+    # `P1-03-4`: Execute heavy `lake build` under dedicated library lock OUTSIDE `_exclusive_rsi_lock`!
+    with _exclusive_library_commit_lock(lean_ws):
         harness = slh.ScientificLean4Harness(
             lean_workspace_dir=lean_ws,
             runs_root_dir=run_dir / "stage2_lean",
-            rsi_tree_dir=rsi.tree_dir,
+            rsi_tree_dir=h2.DEFAULT_RSI_TREE_DIR,
             timeout_sec=args.timeout,
         )
         ok_commit, theory_path, build_log = harness.atomic_commit_verified_theory(
@@ -1955,16 +2146,30 @@ def cmd_commit_theory(args: argparse.Namespace) -> int:
             is_unified_multi_regime=is_unified,
             num_regimes=num_regimes,
         )
-        indexed = rsi.index_committed_theory_lemmas(theory_name, theory_path) if ok_commit else 0
+
+    idempotent_hit = "IDEMPOTENT_ALREADY_COMMITTED" in build_log
+    indexed = 0
+    if ok_commit and not idempotent_hit:
+        with _exclusive_rsi_lock() as rsi:
+            indexed = rsi.index_committed_theory_lemmas(theory_name, theory_path)
 
     if ok_commit:
         if theory_name not in state.setdefault("committed_theories", []):
             state["committed_theories"].append(theory_name)
-        _save_state(run_dir, state, f"Committed `{theory_name}` to SciDiscovery library ({indexed} lemmas indexed)")
+        _save_state(
+            run_dir,
+            state,
+            f"Committed `{theory_name}` to SciDiscovery library [receipt:{receipt_check['receipt_id']}] "
+            f"({'idempotent' if idempotent_hit else f'{indexed} lemmas indexed'})",
+        )
 
     _print_out(
         {
             "ok": ok_commit,
+            "gear": gear,
+            "idempotent_existing_publication": idempotent_hit,
+            "receipt_id": receipt_check.get("receipt_id"),
+            "fidelity_status": receipt_check.get("fidelity_status"),
             "proposal_id": pid,
             "theory_module_name": theory_name if ok_commit else None,
             "theory_file_path": str(theory_path) if ok_commit else None,
@@ -2028,6 +2233,81 @@ def cmd_unseal_provenance(args: argparse.Namespace) -> int:
 
 
 # =============================================================================
+# 18A. STAGE 0.0 PRE-SEED CHAOTIC EXPERIMENTAL DATA CURATOR & H/O WINDOW EXTRACTOR
+# =============================================================================
+def cmd_curate_raw_data(args: argparse.Namespace) -> int:
+    """Deterministic Stage 0.0 curation of chaotic experimental files & H/O effective-window extraction."""
+    input_paths = [p.resolve() for p in args.input]
+    for p in input_paths:
+        if not p.exists():
+            _print_out({"ok": False, "error": f"Raw experimental file not found: {p}"})
+            return 1
+
+    out_dir = (
+        args.out_dir.resolve()
+        if args.out_dir is not None
+        else ((args.run_dir.resolve() / "stage_pre_data") if args.run_dir is not None else (Path.cwd() / "stage_pre_data"))
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    rep = edc.curate_experimental_dataset(
+        input_paths=input_paths,
+        x_col=args.x_col,
+        y_col=args.y_col,
+        sigma_col=args.sigma_col,
+        sweep_branch=args.sweep_branch,
+        snr_floor_threshold=args.snr_floor,
+        max_representative_points=args.max_points,
+    )
+
+    plan_md_path = out_dir / "00-实验数据预整编方案.md"
+    dataset_json_path = out_dir / "curated_empirical_dataset.json"
+    ledger_json_path = out_dir / "discarded_points_ledger.json"
+    report_json_path = out_dir / "curation_report.json"
+
+    plan_md_path.write_text(rep["markdown_plan"], encoding="utf-8")
+    _save_json(dataset_json_path, rep["curated_empirical_dataset"])
+    _save_json(ledger_json_path, rep["discarded_points_ledger"])
+    clean_rep = {k: v for k, v in rep.items() if k not in ("markdown_plan", "discarded_points_ledger")}
+    _save_json(report_json_path, clean_rep)
+
+    if args.run_dir is not None and _state_path(args.run_dir.resolve()).exists():
+        rd = args.run_dir.resolve()
+        st = _load_state(rd)
+        st["pre_seed_curation"] = {
+            "plan_markdown": str(plan_md_path),
+            "curated_dataset_json": str(dataset_json_path),
+            "curation_report_json": str(report_json_path),
+            "effective_physical_window": rep["effective_physical_window"],
+            "recommended_equilibrium_mode": rep["hysteresis_diagnosis"]["recommended_equilibrium_mode"],
+        }
+        _save_state(
+            rd,
+            st,
+            f"Completed Stage 0.0 pre-seed experimental data curation -> window={rep['effective_physical_window']['x_effective_physical_range']}",
+        )
+
+    _print_out(
+        {
+            "ok": True,
+            "engine_version": ENGINE_VERSION,
+            "out_dir": str(out_dir),
+            "plan_markdown_path": str(plan_md_path),
+            "curated_dataset_path": str(dataset_json_path),
+            "discarded_ledger_path": str(ledger_json_path),
+            "curation_report_path": str(report_json_path),
+            "selected_roles": rep["selected_roles"],
+            "row_accounting": rep["row_accounting"],
+            "effective_physical_window": rep["effective_physical_window"],
+            "hysteresis_diagnosis": rep["hysteresis_diagnosis"],
+            "preliminary_invariants_diagnosis": rep["preliminary_invariants_diagnosis"],
+            "curation_warnings_for_physicist": rep["curation_warnings_for_physicist"],
+        }
+    )
+    return 0
+
+
+# =============================================================================
 # 18B. v2.5.0-PHYSICS EPISTEMIC AUDIT & CRUCIAL-EXPERIMENT COMPILER
 # =============================================================================
 def cmd_physics_audit(args: argparse.Namespace) -> int:
@@ -2081,8 +2361,8 @@ def cmd_physics_audit(args: argparse.Namespace) -> int:
 
         if args.dataset_json is not None and solved_obs is not None and indep in sym_map:
             dataset = _extract_json_object(args.dataset_json.resolve().read_text(encoding="utf-8"))
-            if isinstance(dataset, dict) and "empirical_dataset" in dataset:
-                dataset = dataset["empirical_dataset"]
+            if isinstance(dataset, dict):
+                dataset = dataset.get("empirical_dataset") or dataset.get("curated_empirical_dataset") or dataset
             q_rep = pee.evaluate_quantitative_likelihood_and_fisher(
                 solved_observable=solved_obs,
                 ctrl_sym=sym_map[indep],
@@ -2134,6 +2414,12 @@ def cmd_compile_crucial_experiment(args: argparse.Namespace) -> int:
             else (run_dir / "stage2_lean" / f"crucial_{args.proposal_a}_vs_{args.proposal_b}")
         )
 
+    gear = dgp.normalize_gear(getattr(args, "gear", "explore"))
+    symbolic_only = bool(getattr(args, "symbolic_only", False))
+    reach_range: Optional[Tuple[float, float]] = None
+    if getattr(args, "reachable_min", None) is not None and getattr(args, "reachable_max", None) is not None:
+        reach_range = (float(args.reachable_min), float(args.reachable_max))
+
     rep = pee.discover_and_compile_crucial_experiment(
         proposal_a=prop_a,
         proposal_b=prop_b,
@@ -2141,7 +2427,45 @@ def cmd_compile_crucial_experiment(args: argparse.Namespace) -> int:
         obs_name=obs,
         out_dir=out_dir,
         lean_project_root=lean_root,
+        symbolic_only=symbolic_only,
+        reachable_lambda_range=reach_range,
+        forbidden_lambdas=getattr(args, "forbid_lambda", None) or [],
+        relative_obs_noise=float(getattr(args, "rel_obs_noise", 0.0) or 0.0),
+        plateau_calibration_rel_error=float(getattr(args, "plateau_cal_error", 0.0) or 0.0),
+        half_point_calibration_rel_error=float(getattr(args, "half_cal_error", 0.0) or 0.0),
+        n_replicates=int(getattr(args, "n_replicates", 1) or 1),
+        max_measurement_cost=getattr(args, "max_cost", None),
     )
+    req_checks = ["symbolic_separation"] if symbolic_only else ["symbolic_separation", "lean_kernel_verified"]
+    audit_env = dgp.build_audit_result(
+        command="compile-crucial-experiment",
+        gear=gear,
+        required_checks=req_checks,
+        observed_checks={
+            "symbolic_separation": bool(rep.get("separated")),
+            "lean_kernel_verified": bool(rep.get("lean_kernel_verified")),
+            "measurement_feasible": bool(rep.get("measurement_feasible", True)),
+        },
+        failure_codes=(
+            []
+            if (symbolic_only and rep.get("separated")) or (not symbolic_only and rep.get("separated") and rep.get("lean_kernel_verified"))
+            else ([rep.get("kernel_failure_reason")] if rep.get("kernel_failure_reason") else ["SEPARATION_NOT_FOUND"])
+        ),
+        evidence_refs={"lean_file": rep["lean_file"]} if rep.get("lean_file") else {},
+        summary=(
+            "Symbolic separation point located (--symbolic-only mode; no formal Lean certificate issued)."
+            if symbolic_only and rep.get("separated")
+            else (
+                "Crucial experiment separation theorem kernel-verified in Lean 4."
+                if rep.get("lean_kernel_verified")
+                else f"Crucial experiment kernel proof unverified ({rep.get('kernel_failure_reason')})."
+            )
+        ),
+    )
+    rep["gear"] = gear
+    rep["symbolic_only_mode"] = symbolic_only
+    rep["audit_result"] = audit_env
+
     if args.run_dir and _state_path(args.run_dir.resolve()).exists():
         rd = args.run_dir.resolve()
         st = _load_state(rd)
@@ -2149,10 +2473,256 @@ def cmd_compile_crucial_experiment(args: argparse.Namespace) -> int:
             rd,
             st,
             f"Crucial-Experiment Separation ({rep.get('mechanism_a_id')} vs {rep.get('mechanism_b_id')}) -> "
-            f"separated={rep.get('separated')}, kernel_verified={rep.get('lean_kernel_verified')}",
+            f"separated={rep.get('separated')}, kernel_verified={rep.get('lean_kernel_verified')}, ok={audit_env['ok']}",
         )
     _print_out(rep)
-    return 0 if rep.get("separated") else 2
+    if not rep.get("separated"):
+        return 2
+    if not symbolic_only and not rep.get("lean_kernel_verified"):
+        return 3
+    return 0
+
+
+def cmd_claim_audit(args: argparse.Namespace) -> int:
+    """Dual-Gear Claim & Report Wording Audit (`P0-02` & `P0-06`)."""
+    gear = dgp.normalize_gear(args.gear)
+    qfit = _load_json(args.fit_json.resolve()) if args.fit_json else None
+    fid = _load_json(args.fidelity_json.resolve()) if args.fidelity_json else None
+    claim = dgp.derive_scientific_claim_record(
+        claim_id=args.claim_id,
+        gear=gear,
+        formal_passed=args.formal_passed,
+        receipt_id=args.receipt_id,
+        fidelity_manifest=fid,
+        quantitative_fit=qfit,
+        novelty_query_logged=args.novelty_logged,
+        novelty_zero_hits=args.novelty_zero_hits,
+    )
+    prose_audit = None
+    if args.report_md and args.report_md.exists():
+        prose_audit = dgp.audit_prose_against_claim(args.report_md.read_text(encoding="utf-8"), claim)
+    ok = True if prose_audit is None else bool(prose_audit["ok"])
+    _print_out({"ok": ok, "gear": gear, "claim": claim, "prose_audit": prose_audit})
+    return 0 if ok else 1
+
+
+def cmd_impact_check(args: argparse.Namespace) -> int:
+    """Typed Dependency DAG Impact Checker (`P2-02`)."""
+    prev_s = _load_json(args.prev_snapshot_json.resolve())
+    curr_s = _load_json(args.curr_snapshot_json.resolve())
+    imp = dgp.compute_dependency_impact(prev_s, curr_s)
+    _print_out({"ok": True, **imp})
+    return 0
+
+
+def cmd_compile_derivation_guide(args: argparse.Namespace) -> int:
+    """Compiles a Zero-Skip Bilingual (ZH + EN) Expandable Derivation Lecture Guide from a Proposal and/or Lean 4 proof."""
+    if not args.lean_file and not args.proposal_json:
+        _print_out({"ok": False, "error": "Provide at least one of --lean-file or --proposal-json."})
+        return 1
+
+    merged_theorems: List[Dict[str, Any]] = []
+    defs_map: Dict[str, str] = {}
+    gov_eq = ""
+    title_zh = "零跳步中英双语可展开演算讲义"
+    title_en = "Zero-Skip Bilingual Expandable Derivation Lecture Notes"
+    clarity: Dict[str, Any] = {}
+
+    if args.proposal_json is not None:
+        prop = _extract_json_object(args.proposal_json.resolve().read_text(encoding="utf-8"))
+        m_guide = dpc.compile_mechanism_bilingual_lecture(prop, args.independent_var, args.observable_var)
+        merged_theorems.extend(m_guide["theorems"])
+        gov_eq = m_guide.get("governing_equation", "")
+        title_zh = m_guide["title_zh"]
+        title_en = m_guide["title_en"]
+
+    if args.lean_file is not None:
+        lf = args.lean_file.resolve()
+        l_guide = dpc.decompile_lean4_to_bilingual_lecture(lf.read_text(encoding="utf-8"), lf.name)
+        merged_theorems.extend(l_guide["theorems"])
+        defs_map.update(l_guide.get("definitions") or {})
+        clarity = l_guide.get("clarity_audit") or {}
+        if args.proposal_json is None:
+            title_zh = l_guide["title_zh"]
+            title_en = l_guide["title_en"]
+
+    guide: Dict[str, Any] = {
+        "ok": True,
+        "kind": "combined_bilingual_lecture",
+        "title_zh": title_zh,
+        "title_en": title_en,
+        "governing_equation": gov_eq,
+        "definitions": defs_map,
+        "clarity_audit": clarity,
+        "theorems": merged_theorems,
+    }
+    md_bi = dpc.render_bilingual_lecture_markdown(guide, lang="bilingual")
+    md_zh = dpc.render_bilingual_lecture_markdown(guide, lang="zh")
+    md_en = dpc.render_bilingual_lecture_markdown(guide, lang="en")
+    selected_md = md_bi if args.lang == "bilingual" else (md_zh if args.lang == "zh" else md_en)
+
+    out_md_path: Optional[Path] = args.out_md.resolve() if args.out_md else None
+    if out_md_path is None and args.run_dir is not None:
+        out_md_path = args.run_dir.resolve() / "01-中英双语可展开演算讲义.md"
+    if out_md_path is not None:
+        out_md_path.parent.mkdir(parents=True, exist_ok=True)
+        out_md_path.write_text(selected_md, encoding="utf-8")
+
+    if args.out_json is not None:
+        _save_json(
+            args.out_json.resolve(),
+            {**guide, "markdown_bilingual": md_bi, "markdown_zh": md_zh, "markdown_en": md_en},
+        )
+
+    _print_out(
+        {
+            "ok": True,
+            "engine_version": ENGINE_VERSION,
+            "lang": args.lang,
+            "theorems_decompiled": len(merged_theorems),
+            "total_steps": sum(len(t.get("backbone_steps", [])) for t in merged_theorems),
+            "clarity_audit": clarity,
+            "out_markdown": str(out_md_path) if out_md_path else None,
+            "out_json": str(args.out_json.resolve()) if args.out_json else None,
+            "preview_markdown": selected_md[:2400],
+        }
+    )
+    return 0
+
+
+# =============================================================================
+# 18b. STAGE -1 RESEARCH PROBLEM COMPASS (Experimental Physics & Life Sciences)
+# =============================================================================
+def cmd_compass_probe(args: argparse.Namespace) -> int:
+    """Stage -1A: Probe multi-database academic landscape (PubMed/EuropePMC/bioRxiv/arXiv/OpenAlex) & export Compass Architect prompt."""
+    out_dir = (
+        args.out_dir.resolve()
+        if args.out_dir
+        else ((args.run_dir.resolve() / "stage_compass") if args.run_dir else (PROJECT_ROOT / "discovery_runs" / "compass_latest" / "stage_compass"))
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.demo_pack:
+        portfolio = rpc.get_builtin_compass_demo(args.demo_pack)
+        port_path = out_dir / "compass_portfolio.audited.json"
+        md_path = out_dir / "00-课题探索与重要问题罗盘报告.md"
+        _save_json(port_path, portfolio)
+        md_path.write_text(portfolio["markdown_report"], encoding="utf-8")
+        _print_out(
+            {
+                "ok": True,
+                "mode": "builtin_0_token_demo",
+                "demo_pack": args.demo_pack,
+                "domain": portfolio["domain"],
+                "audit_summary": portfolio["portfolio_audit_summary"],
+                "portfolio_json": str(port_path),
+                "report_markdown": str(md_path),
+            }
+        )
+        return 0
+
+    curated_summary = ""
+    if args.raw_data:
+        raw_paths = [p.resolve() for p in args.raw_data]
+        p0_rep = edc.curate_experimental_dataset(input_paths=raw_paths)
+        _save_json(out_dir / "pre_compass_p0_curation.json", p0_rep)
+        curated_summary = json.dumps(
+            {
+                "effective_physical_window": p0_rep.get("effective_physical_window"),
+                "preliminary_invariants_diagnosis": p0_rep.get("preliminary_invariants_diagnosis"),
+                "curation_warnings_for_physicist": p0_rep.get("curation_warnings_for_physicist"),
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+
+    landscape = rpc.probe_academic_landscape(
+        broad_topic=args.topic,
+        domain=args.domain,
+        allow_network=not args.no_network,
+    )
+    landscape_path = out_dir / "landscape_evidence.json"
+    _save_json(landscape_path, landscape)
+
+    user_prompt = rpc.build_compass_user_prompt(
+        broad_topic=args.topic,
+        domain=landscape["resolved_domain"],
+        lab_constraints=args.lab_constraints or "",
+        landscape=landscape,
+        curated_p0_summary=curated_summary,
+    )
+    full_prompt = rpc.COMPASS_SYNTHESIS_SYSTEM_PROMPT.strip() + "\n\n---\n\n" + user_prompt + "\n"
+    prompt_path = out_dir / "compass_architect.prompt.md"
+    prompt_path.write_text(full_prompt, encoding="utf-8")
+
+    _print_out(
+        {
+            "ok": True,
+            "engine_version": ENGINE_VERSION,
+            "broad_topic": args.topic,
+            "resolved_domain": landscape["resolved_domain"],
+            "query_en": landscape["query_en"],
+            "live_papers_retrieved": landscape["live_papers_retrieved"],
+            "sources_queried": landscape["sources_queried"],
+            "landscape_json": str(landscape_path),
+            "architect_prompt_file": str(prompt_path),
+        }
+    )
+    return 0
+
+
+def cmd_compass_audit(args: argparse.Namespace) -> int:
+    """Stage -1B: 0-Token TCB audit of Compass portfolio (7D SI + Ratiometric Gain-Invariance + 3-sigma SNR + Lab Constraints)."""
+    p_path = args.portfolio_json.resolve()
+    portfolio = _extract_json_object(p_path.read_text(encoding="utf-8"))
+    out_dir = args.out_dir.resolve() if args.out_dir else p_path.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    papers_pool: List[Dict[str, Any]] = []
+    if args.landscape_json and args.landscape_json.exists():
+        land = _load_json(args.landscape_json.resolve())
+        papers_pool = land.get("papers") or []
+        portfolio.setdefault("evidence_landscape", land)
+
+    lab_c = args.lab_constraints if args.lab_constraints is not None else (portfolio.get("lab_constraints") or "")
+    audited = rpc.audit_compass_portfolio(
+        portfolio=portfolio,
+        lab_constraints=lab_c,
+        verified_papers_pool=papers_pool,
+        allow_live_scoop_check=bool(args.live_scoop_check),
+    )
+    md_txt = rpc.render_compass_report_markdown(audited)
+    audited["markdown_report"] = md_txt
+
+    audited_path = out_dir / "compass_portfolio.audited.json"
+    md_path = out_dir / "00-课题探索与重要问题罗盘报告.md"
+    _save_json(audited_path, audited)
+    md_path.write_text(md_txt, encoding="utf-8")
+
+    _print_out(
+        {
+            "ok": True,
+            "engine_version": ENGINE_VERSION,
+            "domain": audited.get("domain"),
+            "audit_summary": audited.get("portfolio_audit_summary"),
+            "audited_portfolio_json": str(audited_path),
+            "report_markdown": str(md_path),
+        }
+    )
+    return 0
+
+
+def cmd_compass_promote(args: argparse.Namespace) -> int:
+    """Stage -1C: Clean 'Open-Eye Scouting -> Blind Solving' handoff sealing citations into .vault/."""
+    portfolio = _extract_json_object(args.portfolio_json.resolve().read_text(encoding="utf-8"))
+    res = rpc.promote_compass_topic_to_blinded_run(
+        portfolio=portfolio,
+        topic_id=args.topic_id,
+        run_dir=args.run_dir.resolve(),
+        vault_root=VAULT_ROOT,
+    )
+    _print_out(res)
+    return 0
 
 
 # =============================================================================
@@ -2461,22 +3031,25 @@ def build_parser() -> argparse.ArgumentParser:
     s_ll.add_argument("--lean-project-root", type=Path, default=None)
     s_ll.set_defaults(func=cmd_lock_lean_workspace)
 
-    s_al = sub.add_parser("audit-lean", help="Stage 2: 4-gate SHA-256, #print axioms audit + Harness² RSI win-rate & reflection")
+    s_al = sub.add_parser("audit-lean", help="Stage 2: 4-gate SHA-256, #print axioms audit + ProofReceipt + Harness² RSI")
     s_al.add_argument("--run-dir", type=Path, required=True)
     s_al.add_argument("--proposal-id", type=str, required=True)
     s_al.add_argument("--lean-project-root", type=Path, default=None)
     s_al.add_argument("--timeout", type=int, default=180)
     s_al.add_argument("--attempt", type=int, default=1)
     s_al.add_argument("--max-attempts", type=int, default=4)
+    s_al.add_argument("--gear", choices=["explore", "strict-release"], default="explore")
+    s_al.add_argument("--second-reviewer-signed", action="store_true")
     s_al.set_defaults(func=cmd_audit_lean)
 
-    s_ct = sub.add_parser("commit-theory", help="Stage 2+: atomically commit verified theory into SciDiscovery library with lake build rollback")
+    s_ct = sub.add_parser("commit-theory", help="Stage 2+: atomically commit ProofReceipt-verified theory into SciDiscovery library")
     s_ct.add_argument("--run-dir", type=Path, required=True)
     s_ct.add_argument("--proposal-id", type=str, required=True)
     s_ct.add_argument("--theory-name", type=str, required=True, help="UpperCamelCase Lean module name")
     s_ct.add_argument("--lean-workspace", type=Path, default=None)
     s_ct.add_argument("--timeout", type=int, default=240)
-    s_ct.add_argument("--force", action="store_true")
+    s_ct.add_argument("--gear", choices=["explore", "strict-release"], default="explore")
+    s_ct.add_argument("--force", action="store_true", help="In explore gear, exports unverified draft only; never bypasses ProofReceipt into formal library")
     s_ct.set_defaults(func=cmd_commit_theory)
 
     s_rs = sub.add_parser("rsi-status", help="Inspect SHA-256 TCB integrity, c3/c5/c6 RSI memory budgets, and SciDiscovery library")
@@ -2486,6 +3059,21 @@ def build_parser() -> argparse.ArgumentParser:
     s_up.add_argument("--run-dir", type=Path, required=True)
     s_up.add_argument("--force", action="store_true")
     s_up.set_defaults(func=cmd_unseal_provenance)
+
+    s_crd = sub.add_parser(
+        "curate-raw-data",
+        help="Stage 0.0 (Pre-Seed): Deterministically curate chaotic experimental files, extract H/O effective physical window & generate preliminary curation plan",
+    )
+    s_crd.add_argument("--input", type=Path, nargs="+", required=True, help="Raw .csv/.tsv/.dat/.txt experimental files (read-only)")
+    s_crd.add_argument("--run-dir", type=Path, default=None)
+    s_crd.add_argument("--out-dir", type=Path, default=None)
+    s_crd.add_argument("--x-col", type=str, default=None, help="Optional explicit independent control column symbol")
+    s_crd.add_argument("--y-col", type=str, default=None, help="Optional explicit observable column symbol")
+    s_crd.add_argument("--sigma-col", type=str, default=None, help="Optional explicit measurement error column symbol")
+    s_crd.add_argument("--sweep-branch", choices=["auto", "forward", "reverse", "both_merged"], default="auto")
+    s_crd.add_argument("--snr-floor", type=float, default=2.5, help="SNR floor multiplier for low-signal onset boundary")
+    s_crd.add_argument("--max-points", type=int, default=20, help="Max curvature-stratified benchmark points to emit")
+    s_crd.set_defaults(func=cmd_curate_raw_data)
 
     s_pa = sub.add_parser(
         "physics-audit",
@@ -2501,7 +3089,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s_ce = sub.add_parser(
         "compile-crucial-experiment",
-        help="v2.5: Discover scale-calibrated crucial experiment separating two rival theories & compile/verify Lean 4 disjointness theorem",
+        help="v2.5+: Discover scale-calibrated crucial experiment (with joint q_max/x_half error propagation) & verify Lean 4 theorem",
     )
     s_ce.add_argument("--run-dir", type=Path, default=None)
     s_ce.add_argument("--proposal-a", type=str, default=None)
@@ -2512,7 +3100,88 @@ def build_parser() -> argparse.ArgumentParser:
     s_ce.add_argument("--observable-var", type=str, default=None)
     s_ce.add_argument("--out-dir", type=Path, default=None)
     s_ce.add_argument("--lean-project-root", type=Path, default=None)
+    s_ce.add_argument("--gear", choices=["explore", "strict-release"], default="explore")
+    s_ce.add_argument("--symbolic-only", action="store_true", help="Exploration mode: find symbolic separation point without claiming Lean kernel proof")
+    s_ce.add_argument("--rel-obs-noise", type=float, default=0.0)
+    s_ce.add_argument("--plateau-cal-error", type=float, default=0.0)
+    s_ce.add_argument("--half-cal-error", type=float, default=0.0)
+    s_ce.add_argument("--reachable-min", type=float, default=None)
+    s_ce.add_argument("--reachable-max", type=float, default=None)
+    s_ce.add_argument("--forbid-lambda", type=float, action="append", default=None)
+    s_ce.add_argument("--n-replicates", type=int, default=1)
+    s_ce.add_argument("--max-cost", type=float, default=None)
     s_ce.set_defaults(func=cmd_compile_crucial_experiment)
+
+    s_ca = sub.add_parser(
+        "claim-audit",
+        help="Dual-Gear Claim 4-axis governance (`formal/fidelity/empirical/novelty`) & report wording overclaim guard",
+    )
+    s_ca.add_argument("--claim-id", type=str, required=True)
+    s_ca.add_argument("--gear", choices=["explore", "strict-release"], default="explore")
+    s_ca.add_argument("--formal-passed", action="store_true")
+    s_ca.add_argument("--receipt-id", type=str, default=None)
+    s_ca.add_argument("--fit-json", type=Path, default=None)
+    s_ca.add_argument("--fidelity-json", type=Path, default=None)
+    s_ca.add_argument("--novelty-logged", action="store_true")
+    s_ca.add_argument("--novelty-zero-hits", action="store_true")
+    s_ca.add_argument("--report-md", type=Path, default=None)
+    s_ca.set_defaults(func=cmd_claim_audit)
+
+    s_ic = sub.add_parser(
+        "impact-check",
+        help="Typed Dependency DAG impact checker (`recompute_empirical_only` vs `stale_requires_reproof`)",
+    )
+    s_ic.add_argument("--prev-snapshot-json", type=Path, required=True)
+    s_ic.add_argument("--curr-snapshot-json", type=Path, required=True)
+    s_ic.set_defaults(func=cmd_impact_check)
+
+    s_cdg = sub.add_parser(
+        "compile-derivation-guide",
+        help="v2.5: Decompile mechanism equations & opaque Astra Lean 4 proofs into Zero-Skip Bilingual (ZH + EN) Expandable Derivation Lecture Notes",
+    )
+    s_cdg.add_argument("--lean-file", type=Path, default=None, help="Path to .lean proof file to unpack")
+    s_cdg.add_argument("--proposal-json", type=Path, default=None, help="Optional proposal JSON for 5-stage SymPy derivation")
+    s_cdg.add_argument("--run-dir", type=Path, default=None)
+    s_cdg.add_argument("--independent-var", type=str, default=None)
+    s_cdg.add_argument("--observable-var", type=str, default=None)
+    s_cdg.add_argument("--lang", choices=["bilingual", "zh", "en"], default="bilingual")
+    s_cdg.add_argument("--out-md", type=Path, default=None)
+    s_cdg.add_argument("--out-json", type=Path, default=None)
+    s_cdg.set_defaults(func=cmd_compile_derivation_guide)
+
+    s_cpb = sub.add_parser(
+        "compass-probe",
+        help="Stage -1A (Compass): Probe PubMed/EuropePMC/bioRxiv/arXiv/OpenAlex landscape & export 4-fault-line Problem Compass prompt",
+    )
+    s_cpb.add_argument("--topic", type=str, default="", help="Broad research direction in Experimental Physics or Life Sciences")
+    s_cpb.add_argument("--domain", choices=["auto", "life_sciences", "experimental_physics", "biophysics_cross"], default="auto")
+    s_cpb.add_argument("--lab-constraints", type=str, default="", help="Available instruments / wet-lab constraints")
+    s_cpb.add_argument("--raw-data", type=Path, nargs="+", default=None, help="Optional preliminary experimental files")
+    s_cpb.add_argument("--demo-pack", choices=["life_sciences_llps_noise", "experimental_physics_kagome_hall"], default=None)
+    s_cpb.add_argument("--no-network", action="store_true")
+    s_cpb.add_argument("--run-dir", type=Path, default=None)
+    s_cpb.add_argument("--out-dir", type=Path, default=None)
+    s_cpb.set_defaults(func=cmd_compass_probe)
+
+    s_cau = sub.add_parser(
+        "compass-audit",
+        help="Stage -1B (Compass): 0-Token TCB audit of candidate sub-problems (7D SI, Ratiometric Gain-Invariance, 3-sigma SNR & Lab Constraints)",
+    )
+    s_cau.add_argument("--portfolio-json", type=Path, required=True)
+    s_cau.add_argument("--landscape-json", type=Path, default=None)
+    s_cau.add_argument("--lab-constraints", type=str, default=None)
+    s_cau.add_argument("--live-scoop-check", action="store_true")
+    s_cau.add_argument("--out-dir", type=Path, default=None)
+    s_cau.set_defaults(func=cmd_compass_audit)
+
+    s_cpm = sub.add_parser(
+        "compass-promote",
+        help="Stage -1C (Compass): Seal scouting citations into .vault/ and promote selected sub-problem to a blinded formal discovery run",
+    )
+    s_cpm.add_argument("--portfolio-json", type=Path, required=True)
+    s_cpm.add_argument("--topic-id", type=str, required=True)
+    s_cpm.add_argument("--run-dir", type=Path, required=True)
+    s_cpm.set_defaults(func=cmd_compass_promote)
 
     s_aw = sub.add_parser("run-astra-worker", help="Run air-gapped role prompt on headless openai-codex/gpt-6.2-astra")
     s_aw.add_argument("--prompt-file", type=Path, required=True)

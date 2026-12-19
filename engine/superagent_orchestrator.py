@@ -579,14 +579,20 @@ class SuperagentDiscoveryOrchestrator:
                 ledger=ledger,
             )
 
-        # Step 4: Auto-compile Multi-Regime LockedSpec.lean & run Joint Lean 4 Lock!
+        # Step 4: Auto-compile Multi-Regime LockedSpec.lean via unified `hybrid_spec_enhancer` (`P0-03`)!
+        import hybrid_spec_enhancer as hse
+
         win_cand_obj = next(c for c in proposal_batch["candidates"] if c["formulation_id"] == win_id)
-        auto_spec_lean, auto_cand_stub = sc.compile_unified_atlas_spec(
+        comp_uni = hse.compile_unified_atlas_hybrid(
             registry=registry,
             basis=basis,
             winning_candidate=win_cand_obj,
             unified_contract=contract,
+            spec_mode="fast",
+            curvature_lock="auto",
+            couple_master_postulate=True,
         )
+        auto_spec_lean, auto_cand_stub = comp_uni["locked_spec_lean"], comp_uni["candidate_stub_lean"]
         cand_ws = self.workspace_root / win_id
         lock_rec = pg.initialize_locked_unified_workspace(
             cand_ws,
@@ -1007,15 +1013,21 @@ class SuperagentDiscoveryOrchestrator:
         last_report: Optional[Dict[str, Any]] = None
         last_contract: Dict[str, Any] = primary_contract
 
+        import hybrid_spec_enhancer as hse
+
         for idx_c, contract in enumerate(contracts_to_try):
             last_contract = contract
             win_id = contract["winning_proposal_id"]
             cand_ws = self.workspace_root / win_id
-            auto_spec_lean, auto_cand_stub = sc.compile_single_phenomenon_spec(
+            comp_single = hse.compile_single_phenomenon_hybrid(
                 proposal=prop_by_id[win_id],
                 frozen_target=frozen_target,
                 handoff_contract=contract,
+                spec_mode="fast",
+                curvature_lock="auto",
+                equilibrium_mode="auto",
             )
+            auto_spec_lean, auto_cand_stub = comp_single["locked_spec_lean"], comp_single["candidate_stub_lean"]
             lock_rec = pg.initialize_locked_workspace(
                 cand_ws,
                 contract,

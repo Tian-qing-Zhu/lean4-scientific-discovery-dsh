@@ -603,35 +603,80 @@ def build_ephemeral_audit_lean(lock_record: Dict[str, Any], nonce: str) -> Tuple
     return code, nv_aliases, thm_alias
 
 
-_AXIOMS_LIST_RE = re.compile(
-    r"^'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]\s*$"
+_AXIOMS_RECORD_HEADER_RE = re.compile(
+    r"'([^'\n]+)'\s+(depends\s+on\s+axioms:|does\s+not\s+depend\s+on\s+any\s+axioms)",
+    flags=re.MULTILINE,
 )
-_NO_AXIOMS_RE = re.compile(
-    r"^'([^']+)'\s+does not depend on any axioms\s*$"
-)
+
+
+def parse_print_axioms_strict(stdout: str) -> Tuple[Dict[str, List[str]], List[str]]:
+    """Parses multi-line Lean 4 `#print axioms` records and flags truncation or duplicate conflicts (`P0-01`)."""
+    result: Dict[str, List[str]] = {}
+    errors: List[str] = []
+    if not stdout:
+        return result, errors
+
+    matches = list(_AXIOMS_RECORD_HEADER_RE.finditer(stdout))
+    for idx, m in enumerate(matches):
+        decl = m.group(1).strip()
+        kind = re.sub(r"\s+", " ", m.group(2).strip()).lower()
+        tail_start = m.end()
+        tail_end = matches[idx + 1].start() if (idx + 1) < len(matches) else len(stdout)
+        segment = stdout[tail_start:tail_end]
+
+        if kind.startswith("does not depend"):
+            items: List[str] = []
+        else:
+            lbr = segment.find("[")
+            rbr = segment.find("]", lbr + 1) if lbr != -1 else -1
+            if lbr == -1 or rbr == -1:
+                errors.append(f"Truncated or malformed `#print axioms` list for declaration '{decl}'.")
+                continue
+            raw_list = segment[lbr + 1 : rbr]
+            items = [re.sub(r"\s+", "", x) for x in raw_list.split(",") if x.strip()]
+            if any(not re.match(r"^[A-Za-z0-9_.'`]+$", ax) for ax in items):
+                errors.append(f"Malformed axiom token inside `#print axioms` record for '{decl}': {items}")
+                continue
+
+        if decl in result and sorted(result[decl]) != sorted(items):
+            errors.append(
+                f"Conflicting duplicate `#print axioms` entries for '{decl}': {result[decl]} vs {items}."
+            )
+            continue
+        result[decl] = items
+
+    # Detect dangling `'decl' depends on axioms` truncated before `:` or `[` at EOF
+    stripped_tail = stdout[matches[-1].end() :] if matches else stdout
+    if re.search(r"'[^'\n]+'\s+depends\s+on\s+axioms\b", stripped_tail):
+        errors.append("Truncated `#print axioms` header detected near end of compiler output.")
+
+    return result, errors
 
 
 def parse_print_axioms_output(stdout: str) -> Dict[str, List[str]]:
-    """Parses Lean 4 `#print axioms` lines into `{decl_name: [axiom_1, ...]}`."""
-    result: Dict[str, List[str]] = {}
-    for raw_line in stdout.splitlines():
-        line = raw_line.strip()
-        m_list = _AXIOMS_LIST_RE.match(line)
-        if m_list:
-            decl = m_list.group(1)
-            items = [x.strip() for x in m_list.group(2).split(",") if x.strip()]
-            result[decl] = items
-            continue
-        m_empty = _NO_AXIOMS_RE.match(line)
-        if m_empty:
-            result[m_empty.group(1)] = []
-    return result
+    """Parses Lean 4 `#print axioms` records (including multi-line wrapped outputs) into `{decl_name: [axiom_1, ...]}`."""
+    parsed, _ = parse_print_axioms_strict(stdout)
+    return parsed
+
+
+def _compute_spec_olean_cache_key(spec_lean: Path, lake_root: Optional[Path]) -> str:
+    """Content-addressed cache key binding LockedSpec bytes + toolchain + lake-manifest (`P1-02`)."""
+    h = hashlib.sha256()
+    h.update(b"spec_olean_v2::")
+    h.update(spec_lean.read_bytes())
+    if lake_root is not None:
+        for dep_file in ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean"):
+            p = lake_root / dep_file
+            if p.exists():
+                h.update(dep_file.encode("utf-8") + b"::" + p.read_bytes())
+    return h.hexdigest()
 
 
 def _make_live_lean_runner(
     lean_project_root: Optional[Path] = None,
+    clean_rebuild: bool = False,
 ) -> Callable[[Path, Path, int], Tuple[int, str, str]]:
-    """Builds `.olean` artifacts for `LockedSpec` & `CandidateMechanism` inside `lake env`."""
+    """Builds `.olean` artifacts for `LockedSpec` & `CandidateMechanism` inside `lake env` with content-hash validation."""
 
     def _runner(workspace_dir: Path, audit_file_path: Path, timeout_sec: int) -> Tuple[int, str, str]:
         ws_abs = workspace_dir.resolve()
@@ -683,19 +728,44 @@ def _make_live_lean_runner(
                 timeout=timeout_sec,
             )
 
-        # Step 1: Compile LockedSpec.lean -> LockedSpec.olean (if absent or stale)
+        # Step 1: Content-addressed LockedSpec.lean -> LockedSpec.olean (`P1-02`, immune to equal-mtime edits & corrupt .olean)
         root_flag = f"--root={ws_abs}"
         spec_lean = ws_abs / LOCKED_SPEC_FILENAME
         spec_olean = ws_abs / "LockedSpec.olean"
-        if not spec_olean.exists() or spec_olean.stat().st_mtime < spec_lean.stat().st_mtime:
-            p1 = _invoke_lean([root_flag, "-o", str(spec_olean), str(spec_lean)])
+        spec_key_file = ws_abs / "LockedSpec.olean.sha256"
+        expected_key = _compute_spec_olean_cache_key(spec_lean, lake_root)
+        cached_key = spec_key_file.read_text(encoding="utf-8").strip() if spec_key_file.exists() else ""
+
+        def _build_spec_olean() -> subprocess.CompletedProcess[str]:
+            tmp_olean = ws_abs / f"LockedSpec.{secrets.token_hex(4)}.olean.tmp"
+            proc = _invoke_lean([root_flag, "-o", str(tmp_olean), str(spec_lean)])
+            if proc.returncode == 0 and tmp_olean.exists() and tmp_olean.stat().st_size > 0:
+                tmp_olean.replace(spec_olean)
+                spec_key_file.write_text(expected_key + "\n", encoding="utf-8")
+            elif tmp_olean.exists():
+                tmp_olean.unlink()
+            return proc
+
+        needs_spec_build = (
+            clean_rebuild
+            or not spec_olean.exists()
+            or spec_olean.stat().st_size == 0
+            or cached_key != expected_key
+        )
+        if needs_spec_build:
+            p1 = _build_spec_olean()
             if p1.returncode != 0:
                 return p1.returncode, p1.stdout, p1.stderr
 
-        # Step 2: Compile CandidateMechanism.lean -> CandidateMechanism.olean
+        # Step 2: Compile CandidateMechanism.lean -> CandidateMechanism.olean (auto-recover once if cached .olean was corrupted)
         cand_lean = ws_abs / CANDIDATE_FILENAME
         cand_olean = ws_abs / "CandidateMechanism.olean"
         p2 = _invoke_lean([root_flag, "-o", str(cand_olean), str(cand_lean)])
+        if p2.returncode != 0 and not needs_spec_build and "LockedSpec" in (p2.stderr + p2.stdout):
+            p1_retry = _build_spec_olean()
+            if p1_retry.returncode != 0:
+                return p1_retry.returncode, p1_retry.stdout, p1_retry.stderr
+            p2 = _invoke_lean([root_flag, "-o", str(cand_olean), str(cand_lean)])
         if p2.returncode != 0:
             return p2.returncode, p2.stdout, p2.stderr
 
@@ -712,6 +782,7 @@ def audit_candidate_proof(
     timeout_sec: int = 180,
     lean_runner: Optional[Callable[[Path, Path, int], Tuple[int, str, str]]] = None,
     lean_project_root: Optional[Path] = None,
+    clean_rebuild: bool = False,
 ) -> Dict[str, Any]:
     """Executes all 4 verification gates and returns a deterministic `LeanGatekeeperReport`."""
     lock_meta_path = workspace_dir / LOCK_FILENAME
@@ -792,7 +863,7 @@ def audit_candidate_proof(
     # Gate 3: Out-of-Band Nonce-Pinned Lean 4 Kernel Compilation
     nonce = secrets.token_hex(8)
     audit_code, nv_aliases, thm_alias = build_ephemeral_audit_lean(lock_record, nonce)
-    runner = lean_runner or _make_live_lean_runner(lean_project_root=lean_project_root)
+    runner = lean_runner or _make_live_lean_runner(lean_project_root=lean_project_root, clean_rebuild=clean_rebuild)
 
     with tempfile.NamedTemporaryFile(
         mode="w",
@@ -826,7 +897,16 @@ def audit_candidate_proof(
         }
 
     # Gate 4: Transitive `#print axioms` Grounding & Per-Regime Non-Vacuity Audit
-    parsed_axioms = parse_print_axioms_output(stdout)
+    parsed_axioms, axiom_parse_errors = parse_print_axioms_strict(stdout)
+    if axiom_parse_errors:
+        return {
+            "status": "AXIOM_OUTPUT_MALFORMED_OR_TRUNCATED",
+            "passed": False,
+            "errors": axiom_parse_errors,
+            "nonvacuity_axioms": [],
+            "main_theorem_axioms": [],
+            "used_physical_postulates": [],
+        }
     missing_aliases = [a for a in [*nv_aliases, thm_alias] if a not in parsed_axioms]
     if missing_aliases:
         return {

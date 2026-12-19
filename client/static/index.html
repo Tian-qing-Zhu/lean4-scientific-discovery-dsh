@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SciDiscovery · Lean 4 科学发现与自进化客户端</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Left Minimalist Claude-Style Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div id="mac-traffic-spacer" class="mac-traffic-spacer"></div>
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">∀</div>
+          <div class="brand-text">
+            <span class="brand-name">SciDiscovery</span>
+            <button id="btn-sidebar-ver-refresh" class="brand-ver-btn" type="button" title="点击刷新至最新客户端与引擎版本 (⌘R · 按住 Shift 重启后端)">
+              <span id="sidebar-ver-text">v2.6.0 · Lean 4</span>
+              <span id="sidebar-ver-hash" class="brand-ver-hash">#-------</span>
+              <svg class="brand-ver-refresh-icon" width="10.5" height="10.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </button>
+          </div>
+          <button id="btn-collapse-sidebar" class="icon-btn" title="收起侧栏">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+        </div>
+
+        <button id="btn-new-session" class="new-session-btn">
+          <span class="plus-circle">+</span>
+          <span>新建科学发现课题</span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group">
+          <div class="nav-group-label">零 Token 确定性实验台</div>
+          <button class="nav-item" data-quick="compass_demo">
+            <span class="nav-dot dot-green"></span>
+            <span class="nav-item-text">🧭 课题探索罗盘 (生科 / 物理)</span>
+            <span class="nav-tag">Stage -1</span>
+          </button>
+          <button class="nav-item" data-quick="lecture_demo">
+            <span class="nav-dot dot-green"></span>
+            <span class="nav-item-text">中英双语可展开演算讲义</span>
+            <span class="nav-tag">中/EN</span>
+          </button>
+          <button class="nav-item" data-quick="p0_demo">
+            <span class="nav-dot dot-green"></span>
+            <span class="nav-item-text">P0 · 混乱实验数据预整编</span>
+            <span class="nav-tag">0-Tok</span>
+          </button>
+          <button class="nav-item" data-quick="crucial_demo">
+            <span class="nav-dot dot-green"></span>
+            <span class="nav-item-text">判决性实验 Lean 4 分离定理</span>
+            <span class="nav-tag">0-Tok</span>
+          </button>
+          <button class="nav-item" data-quick="lean_demo">
+            <span class="nav-dot dot-green"></span>
+            <span class="nav-item-text">Lean 4 + Mathlib4 即时核验</span>
+            <span class="nav-tag">0-Tok</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">已入库形式化理论 (SciDiscovery)</div>
+          <div id="theories-list" class="nav-list"></div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">自进化与系统审计</div>
+          <button id="btn-open-rsi" class="nav-item">
+            <span class="nav-dot dot-sage"></span>
+            <span class="nav-item-text">Harness² 自进化记忆与 TCB</span>
+            <span id="tcb-badge-mini" class="nav-tag">13 SHA</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-open-router" class="router-card-btn">
+          <div class="router-card-header">
+            <span class="router-card-title">Token 调动与 API 平台</span>
+            <span class="router-gear">⌘,</span>
+          </div>
+          <div id="sidebar-provider-pills" class="provider-mini-pills"></div>
+          <div class="token-summary-line">
+            <span id="sidebar-token-count">0 tokens</span>
+            <span class="sep">·</span>
+            <span id="sidebar-zero-tok-count">0 次零 Token 门禁</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Calm Claude-Style Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-expand-sidebar" class="icon-btn hidden" title="展开侧栏">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div id="routing-strip" class="routing-strip" title="点击切换各科研阶段的模型与 API 平台"></div>
+        </div>
+        <div class="topbar-right">
+          <span id="lean-ready-pill" class="status-pill">Lean 4 + Mathlib4 就绪</span>
+          <button id="btn-version-refresh" class="version-refresh-badge" type="button" title="点击刷新至最新客户端与引擎版本 (⌘R · 按住 Shift 重启后端)">
+            <span id="ver-badge-dot" class="ver-badge-dot"></span>
+            <span id="ver-badge-label" class="ver-badge-label">刷新版本</span>
+            <span id="ver-badge-hash" class="ver-badge-hash">v2.6.0</span>
+            <svg class="ver-refresh-icon" width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button id="btn-toggle-theme" class="icon-btn" title="切换浅色 / 深色森林主题">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="btn-toggle-drawer" class="ghost-pill-btn hidden">产物面板</button>
+        </div>
+      </header>
+
+      <div id="chat-scroll" class="chat-scroll">
+        <!-- Empty State Hero (Claude Style in Botanical Green) -->
+        <section id="hero-empty" class="hero-empty">
+          <div class="hero-emblem">∀</div>
+          <h1 class="hero-title">探索物理机制，并在 Lean 4 中锁定证明</h1>
+          <p class="hero-subtitle">
+            前置 P0 提取 <code>H → O</code> 有效物理区间 · 跨平台异构调动 Gemini / ChatGPT / DeepSeek · <code>0o444</code> 陈述锁定内核审计
+          </p>
+
+          <div class="starter-grid">
+            <button class="starter-card" data-starter="compass_explore">
+              <div class="starter-top">
+                <span class="starter-badge badge-solid">Stage -1 · 实验物理 &amp; 生命科学</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">🧭 课题探索与重要问题寻题罗盘</div>
+              <div class="starter-desc">给定大方向与实验室可用手段，联查 PubMed / bioRxiv / arXiv 断层，输出「圣杯降维阶梯 + 旗舰判决课题 + 3σ 信噪比预算」并一键 <code>.vault</code> 脱敏立项。</div>
+            </button>
+
+            <button class="starter-card" data-starter="p0_curate">
+              <div class="starter-top">
+                <span class="starter-badge">P0 · 零 Token</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">整编混乱实验数据与 H/O 有效区间</div>
+              <div class="starter-desc">剥离 PPMS/锁相原始 <code>.dat</code> 中的未热化漂移、<code>9999 uV</code> 单点尖峰与 <code>920 uV</code> ADC 硬削顶，保留真实相变。</div>
+            </button>
+
+            <button class="starter-card" data-starter="crucial_exp">
+              <div class="starter-top">
+                <span class="starter-badge">判决实验 · 零 Token</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">编译竞争机制 Lean 4 分离定理</div>
+              <div class="starter-desc">消除自由尺度参数，自动证明单通道 Langmuir 与双体协同 Hill-2 在全正参数锥上的预测区间不相交。</div>
+            </button>
+
+            <button class="starter-card" data-starter="bilingual_lecture">
+              <div class="starter-top">
+                <span class="starter-badge">双语讲义 · 中 / EN</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">反编译 Astra 公式与 Lean 4 零跳步演算讲义</div>
+              <div class="starter-desc">拆解 <code>field_simp</code> / <code>nlinarith</code> 黑箱战术与物理公式，按「公式 · 依据 · 物理图像」生成中英双语可展开草稿纸。</div>
+            </button>
+
+            <button class="starter-card" data-starter="lean_sandbox">
+              <div class="starter-top">
+                <span class="starter-badge">内核核验 · 零 Token</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">即时核验 Lean 4 + Mathlib4 物理定理</div>
+              <div class="starter-desc">调用本地 <code>lake env lean</code> 与 <code>#print axioms</code> 审计双体协同饱和边界定理，零 <code>sorry</code> 零物理公理。</div>
+            </button>
+
+            <button class="starter-card" data-starter="full_pipeline">
+              <div class="starter-top">
+                <span class="starter-badge badge-solid">多模型协同</span>
+                <span class="starter-arrow">→</span>
+              </div>
+              <div class="starter-heading">端到端机制合成 + Lean 4 证明 + 双语讲义</div>
+              <div class="starter-desc">附加实验数据，调动选定 API 模型合成 7D SI 齐次主方程，锁定 <code>LockedSpec.lean</code> 并同步输出中英演算讲义。</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Conversation & Pipeline Stream -->
+        <section id="messages-stream" class="messages-stream hidden"></section>
+      </div>
+
+      <!-- Claude-Style Floating Bottom Composer -->
+      <div class="composer-wrap">
+        <div id="composer-box" class="composer-box">
+          <div id="attachment-bar" class="attachment-bar hidden">
+            <span class="attach-icon">📄</span>
+            <span id="attachment-name" class="attach-name"></span>
+            <span id="attachment-meta" class="attach-meta"></span>
+            <button id="btn-clear-attachment" class="attach-remove" title="移除附件">×</button>
+          </div>
+
+          <div id="compass-scope-bar" class="compass-scope-bar hidden">
+            <span class="compass-scope-tag">🧭 寻题约束</span>
+            <select id="compass-domain-select" class="compass-domain-select" title="选择探索学科赛道">
+              <option value="auto">自动识别 (物理 / 生命科学)</option>
+              <option value="life_sciences">🧬 生命科学 · 定量与分子生物</option>
+              <option value="experimental_physics">⚛️ 实验物理 · 凝聚态与量子</option>
+              <option value="biophysics_cross">🔬 生物物理与软物质交叉</option>
+            </select>
+            <input
+              id="compass-lab-input"
+              class="compass-lab-input"
+              type="text"
+              placeholder="实验室可用手段 / 仪器约束（可选，如：活细胞双色荧光 + CRISPRi，不做冷冻电镜；或 PPMS 锁相输运，无 STM）"
+            />
+          </div>
+
+          <textarea
+            id="composer-input"
+            rows="2"
+            placeholder="输入研究大方向探索子课题、拖入混乱实验数据 (.csv/.dat/.txt)，或要求推导主方程并在 Lean 4 中证明…"
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <label class="tool-chip" title="上传只读原始实验数据 (.csv/.tsv/.dat/.txt) 或 .lean 文件">
+                <input id="file-upload-input" type="file" accept=".csv,.tsv,.dat,.txt,.lean,.json,.md" hidden />
+                <span>＋ 附加实验数据</span>
+              </label>
+              <button id="btn-toggle-compass-bar" class="tool-chip subtle-chip" type="button" title="设置课题探索罗盘的学科赛道与实验室现有仪器约束">
+                🧭 寻题罗盘
+              </button>
+              <button id="btn-load-sample-dat" class="tool-chip subtle-chip" type="button">
+                载入混乱 PPMS 样例
+              </button>
+              <select id="run-mode-select" class="mode-select" title="选择执行拓扑">
+                <option value="auto">智能路由 (Auto)</option>
+                <option value="compass">🧭 课题探索与重要问题罗盘</option>
+                <option value="chat">仅总控对话 / 数据解读</option>
+                <option value="pipeline">全流程机制合成 + Lean 4 证明</option>
+              </select>
+              <select id="run-gear-select" class="mode-select gear-select" title="快慢双挡治理切换：探索挡适配小样本湿实验与敏捷试错；发刊审计挡开启 ProofReceipt 字节绑定、4轴 Claim 防夸大审计与确认集单次焚毁隔离">
+                <option value="explore">⚡ 探索挡 (敏捷预实验)</option>
+                <option value="strict-release">🛡️ 发刊审计挡 (Strict)</option>
+              </select>
+            </div>
+
+            <div class="composer-tools-right">
+              <button id="btn-open-router-inline" class="model-indicator-btn" type="button" title="切换模型与 API Key">
+                <span id="active-route-summary">Gemini · DeepSeek · ChatGPT</span>
+              </button>
+              <button id="btn-send" class="send-btn" type="button" title="发送 (Cmd/Ctrl + Enter)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="composer-footnote">
+          原始实验数据全程只读 · <span id="footnote-tcb-count">13</span> 个 TCB 门禁受 SHA-256 保护 · 快慢双挡（探索 / 发刊审计）治理 · API Key 经 <code> macOS 系统钥匙串</code> 硬件级加密存储
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Slide-Over Claude Artifact & Inspector Panel -->
+    <aside id="artifact-drawer" class="artifact-drawer hidden">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span id="drawer-badge" class="drawer-badge">Artifact</span>
+          <h2 id="drawer-title" class="drawer-title">产物视图</h2>
+        </div>
+        <div class="drawer-actions">
+          <button id="btn-verify-drawer-lean" class="ghost-pill-btn hidden" type="button">⚡ 内核核验</button>
+          <button id="btn-export-drawer" class="ghost-pill-btn" type="button" title="导出到本地文件 (⌘S)">导出 ⌘S</button>
+          <button id="btn-copy-drawer" class="ghost-pill-btn" type="button">复制</button>
+          <button id="btn-close-drawer" class="icon-btn" type="button" title="关闭面板 (⌘⇧A)">✕</button>
+        </div>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Modal: Multi-Provider API Key & Per-Role Token Routing Center -->
+  <div id="router-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title" class="modal-title">Token 调动与多模型 API 平台中心</h2>
+          <p class="modal-subtitle">按科研阶段精准分配 Gemini、ChatGPT、DeepSeek、Claude 或第三方聚合 API Key，最大化证明率并节省 Token。</p>
+        </div>
+        <button id="btn-close-modal" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="tab-routing">1. 科研角色 Token 路由</button>
+        <button class="modal-tab" data-tab="tab-providers">2. 模型平台与 API Keys</button>
+        <button class="modal-tab" data-tab="tab-ledger">3. 预算护栏与 Token 账本</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: 4-Role Routing Matrix -->
+        <div id="tab-routing" class="tab-pane active">
+          <div class="preset-bar">
+            <label class="field-label">一键混动路由预设</label>
+            <div id="preset-buttons" class="preset-buttons"></div>
+          </div>
+          <div id="role-routing-grid" class="role-routing-grid"></div>
+        </div>
+
+        <!-- Tab 2: API Key Platforms -->
+        <div id="tab-providers" class="tab-pane hidden">
+          <div class="providers-layout">
+            <div class="providers-list-col">
+              <div id="provider-selector-list" class="provider-selector-list"></div>
+              <button id="btn-add-custom-provider" class="add-provider-btn" type="button">＋ 添加第三方兼容平台</button>
+            </div>
+            <div id="provider-editor-col" class="provider-editor-col"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Token Budget & Ledger -->
+        <div id="tab-ledger" class="tab-pane hidden">
+          <div id="ledger-stats-grid" class="ledger-stats-grid"></div>
+          <div class="governor-card">
+            <h3>单次课题 Token 预算护栏</h3>
+            <div class="form-row-inline">
+              <label>
+                <span>单次运行最大 Token 上限（0 = 不限）</span>
+                <input id="input-token-budget" type="number" min="0" step="10000" />
+              </label>
+              <label>
+                <span>单次调用最大输出 Token</span>
+                <input id="input-max-out-tokens" type="number" min="512" max="65536" step="512" />
+              </label>
+              <label class="checkbox-label">
+                <input id="input-auto-fallback" type="checkbox" />
+                <span>无 Key 平台自动回退至已配置 Key 的可用平台</span>
+              </label>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="checkbox-label">
+                <input id="input-prefer-keychain" type="checkbox" checked />
+                <span> 优先将 API Key 存入 macOS 系统钥匙串（Keychain Access 加密保护，磁盘零明文）</span>
+              </label>
+            </div>
+          </div>
+          <div class="recent-calls-header">
+            <h3>最近 Token 调动与零 Token 门禁流水</h3>
+            <button id="btn-reset-ledger" class="ghost-pill-btn" type="button">清空统计</button>
+          </div>
+          <div id="recent-calls-table" class="recent-calls-table"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="modal-save-status" class="save-status"> 密钥默认存入 macOS 系统钥匙串 (org.scidiscovery.lean4-client)</span>
+        <button id="btn-save-router" class="primary-green-btn" type="button">保存路由与密钥配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="version-toast" class="version-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/katex.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

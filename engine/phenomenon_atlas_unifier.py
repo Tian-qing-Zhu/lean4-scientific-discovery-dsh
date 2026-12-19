@@ -39,6 +39,7 @@ REGISTRY_FILENAME = "state_space_registry.json"
 ATLAS_JSONL_FILENAME = "phenomenon_atlas.jsonl"
 ATLAS_PROVENANCE_FILENAME = "atlas_cluster_provenance.json"
 SUFFICIENT_BASIS_FILENAME = "sufficient_phenomenon_basis.json"
+FULL_EVIDENCE_SNAPSHOT_FILENAME = "atlas_full_evidence_snapshot.json"
 UNIFIED_DECISION_FILENAME = "unified_theory_decision.json"
 
 MAX_BASIS_UTF8_BYTES = 6144
@@ -374,7 +375,7 @@ def compile_atlas_basis(
         raise ValueError("Phenomenon Atlas is empty; append at least one LocalPhenomenonRecord first.")
 
     atlas_sha = hashlib.sha256(
-        "\n".join(e["record_sha256"] for e in entries).encode("utf-8")
+        "\n".join(sorted(e["record_sha256"] for e in entries)).encode("utf-8")
     ).hexdigest()
 
     # 1. Group into equivalence clusters
@@ -455,20 +456,66 @@ def compile_atlas_basis(
             else:
                 surviving_groups.append(members)
 
-    # Sort clusters deterministically by (support_weight DESC, len(varied_variables) DESC, phenomenon_id ASC)
-    surviving_groups.sort(
-        key=lambda m: (
-            len(m),
-            len(m[0]["record"]["varied_variables"]),
-            -ord(m[0]["record"]["phenomenon_id"][0]),
+    # Normalize member order inside every group for strict order-invariance (`P0-05-b`)
+    def _dedup_group_members(members: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]]]:
+        ordered = sorted(
+            members,
+            key=lambda e: (e["record"]["phenomenon_id"], e["record"]["source_paper_id"], e["record_sha256"]),
+        )
+        unique_members: List[Dict[str, Any]] = []
+        dup_ledger: List[Dict[str, str]] = []
+        seen_papers: Dict[str, str] = {}
+        seen_tables: Dict[str, str] = {}
+        for m in ordered:
+            rec = m["record"]
+            pid = rec["phenomenon_id"]
+            paper_id = rec["source_paper_id"]
+            emp = rec.get("empirical_dataset") or []
+            table_sig = ""
+            if emp:
+                norm_pts = sorted((round(float(p["x_value"]), 6), round(float(p["y_value"]), 6)) for p in emp)
+                table_sig = hashlib.sha256(json.dumps(norm_pts).encode("utf-8")).hexdigest()[:20]
+
+            dup_of: Optional[str] = None
+            if paper_id in seen_papers:
+                dup_of = seen_papers[paper_id]
+            elif table_sig and table_sig in seen_tables:
+                dup_of = seen_tables[table_sig]
+
+            if dup_of is not None:
+                dup_ledger.append(
+                    {
+                        "phenomenon_id": pid,
+                        "source_paper_id": paper_id,
+                        "duplicate_of_phenomenon_id": dup_of,
+                        "reason": "near_duplicate_source_or_identical_table",
+                    }
+                )
+                continue
+            seen_papers[paper_id] = pid
+            if table_sig:
+                seen_tables[table_sig] = pid
+            unique_members.append(m)
+        return unique_members, dup_ledger
+
+    deduped_surviving: List[Tuple[List[Dict[str, Any]], List[Dict[str, str]]]] = [
+        _dedup_group_members(m) for m in surviving_groups
+    ]
+    # Sort clusters deterministically by (independent_support_weight DESC, len(varied_variables) DESC, medoid phenomenon_id ASC)
+    deduped_surviving.sort(key=lambda pair: pair[0][0]["record"]["phenomenon_id"])
+    deduped_surviving.sort(
+        key=lambda pair: (
+            len(pair[0]),
+            len(pair[0][0]["record"]["varied_variables"]),
         ),
         reverse=True,
     )
 
     prelim_clusters: List[Dict[str, Any]] = []
     provenance_map: Dict[str, List[Dict[str, str]]] = {}
+    full_cluster_evidence: Dict[str, Dict[str, Any]] = {}
 
-    for idx, members in enumerate(surviving_groups, 1):
+    for idx, (members, dup_entries) in enumerate(deduped_surviving, 1):
         medoid = members[0]["record"]
         short_slug = re.sub(r"[^a-z0-9]+", "_", medoid["operator_time_class"].lower()).strip("_")[:14]
         cid = f"C{idx}_{short_slug}"
@@ -486,8 +533,25 @@ def compile_atlas_basis(
             "geometry_invariants": medoid["geometry_invariants"],
             "boundary_regimes": medoid["boundary_regimes"],
         }
+        # Prompt-facing basis keeps compact <=12 points preview, while full_cluster_evidence preserves ALL points & papers (`P0-05`)!
+        merged_full_points: List[Dict[str, Any]] = []
+        for m in members:
+            m_rec = m["record"]
+            for pt_i, pt in enumerate(m_rec.get("empirical_dataset") or []):
+                row_copy = dict(pt)
+                row_copy["sample_id"] = f"{m_rec['phenomenon_id']}#pt{pt_i}"
+                row_copy["source_group_id"] = m_rec["source_paper_id"]
+                merged_full_points.append(row_copy)
+        merged_full_points.sort(key=lambda p: (float(p["x_value"]), float(p["y_value"]), p["sample_id"]))
+
         if medoid.get("empirical_dataset"):
             cl_entry["empirical_dataset"] = list(medoid["empirical_dataset"])[:12]
+        elif merged_full_points:
+            cl_entry["empirical_dataset"] = [
+                {k: v for k, v in p.items() if k in ("x_value", "y_value", "sigma_y")}
+                for p in merged_full_points[:12]
+            ]
+
         prelim_clusters.append(cl_entry)
         provenance_map[cid] = [
             {
@@ -497,6 +561,13 @@ def compile_atlas_basis(
             }
             for m in members
         ]
+        full_cluster_evidence[cid] = {
+            "cluster_id": cid,
+            "independent_support_weight": len(members),
+            "duplicate_publications": dup_entries,
+            "full_empirical_dataset": merged_full_points,
+            "cluster_descriptor": {k: v for k, v in cl_entry.items() if k != "empirical_dataset"},
+        }
 
     # 3. Build Directed Subsumption Lattice (`C_special -> C_general`)
     edges: List[Dict[str, str]] = []
@@ -644,12 +715,50 @@ def compile_atlas_basis(
     if anomaly_triggers:
         basis["anomaly_hidden_variable_triggers"] = anomaly_triggers[:4]
 
+    # Snapshot full declared target clusters BEFORE prompt-budget trimming (`P0-05-4`)
+    declared_target_cluster_ids = [c["cluster_id"] for c in selected]
+    full_evidence_snapshot = {
+        "schema_version": "atlas_full_evidence.v1",
+        "registry_id": registry["registry_id"],
+        "atlas_snapshot_sha256": atlas_sha,
+        "declared_target_cluster_ids": declared_target_cluster_ids,
+        "clusters": {
+            cid: {
+                **full_cluster_evidence[cid],
+                "cluster_descriptor": {
+                    **full_cluster_evidence[cid]["cluster_descriptor"],
+                    "basis_role": next(c["basis_role"] for c in selected if c["cluster_id"] == cid),
+                },
+            }
+            for cid in declared_target_cluster_ids
+        },
+    }
+
     basis_bytes = len(lbf.canonical_json_bytes(basis))
     if basis_bytes > max_basis_bytes:
         for cl_trim in basis["spanning_clusters"]:
             if "empirical_dataset" in cl_trim and len(cl_trim["empirical_dataset"]) > 6:
                 cl_trim["empirical_dataset"] = cl_trim["empirical_dataset"][:6]
-        basis_bytes = len(lbf.canonical_json_bytes(basis))
+        # Snapshot full declared target clusters BEFORE prompt-budget trimming (`P0-05-4`)
+    declared_target_cluster_ids = [c["cluster_id"] for c in selected]
+    full_evidence_snapshot = {
+        "schema_version": "atlas_full_evidence.v1",
+        "registry_id": registry["registry_id"],
+        "atlas_snapshot_sha256": atlas_sha,
+        "declared_target_cluster_ids": declared_target_cluster_ids,
+        "clusters": {
+            cid: {
+                **full_cluster_evidence[cid],
+                "cluster_descriptor": {
+                    **full_cluster_evidence[cid]["cluster_descriptor"],
+                    "basis_role": next(c["basis_role"] for c in selected if c["cluster_id"] == cid),
+                },
+            }
+            for cid in declared_target_cluster_ids
+        },
+    }
+
+    basis_bytes = len(lbf.canonical_json_bytes(basis))
     while basis_bytes > max_basis_bytes and len(basis["spanning_clusters"]) > 2:
         dropped = basis["spanning_clusters"].pop()
         d_id = dropped["cluster_id"]
@@ -658,7 +767,26 @@ def compile_atlas_basis(
             for e in basis["subsumption_edges"]
             if e["specialized_cluster_id"] != d_id and e["general_cluster_id"] != d_id
         ]
-        basis_bytes = len(lbf.canonical_json_bytes(basis))
+        # Snapshot full declared target clusters BEFORE prompt-budget trimming (`P0-05-4`)
+    declared_target_cluster_ids = [c["cluster_id"] for c in selected]
+    full_evidence_snapshot = {
+        "schema_version": "atlas_full_evidence.v1",
+        "registry_id": registry["registry_id"],
+        "atlas_snapshot_sha256": atlas_sha,
+        "declared_target_cluster_ids": declared_target_cluster_ids,
+        "clusters": {
+            cid: {
+                **full_cluster_evidence[cid],
+                "cluster_descriptor": {
+                    **full_cluster_evidence[cid]["cluster_descriptor"],
+                    "basis_role": next(c["basis_role"] for c in selected if c["cluster_id"] == cid),
+                },
+            }
+            for cid in declared_target_cluster_ids
+        },
+    }
+
+    basis_bytes = len(lbf.canonical_json_bytes(basis))
 
     basis["basis_utf8_bytes"] = len(lbf.canonical_json_bytes(basis))
     if basis["basis_utf8_bytes"] > max_basis_bytes:
@@ -668,6 +796,9 @@ def compile_atlas_basis(
 
     (atlas_dir / SUFFICIENT_BASIS_FILENAME).write_text(
         json.dumps(basis, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    (atlas_dir / FULL_EVIDENCE_SNAPSHOT_FILENAME).write_text(
+        json.dumps(full_evidence_snapshot, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     (atlas_dir / ATLAS_PROVENANCE_FILENAME).write_text(
         json.dumps(provenance_map, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -874,7 +1005,25 @@ def evaluate_unified_formulations(
             "Proposal batch atlas_snapshot_sha256 does not match compiled SufficientPhenomenonBasis!"
         )
 
-    cluster_by_id = {c["cluster_id"]: c for c in basis["spanning_clusters"]}
+    # `P0-05`: Read full declared target clusters & untruncated empirical datasets from `atlas_full_evidence_snapshot.json`
+    # so changing prompt `max_basis_bytes` or point #13+ counterexamples NEVER distorts evaluation!
+    full_ev_path = atlas_dir / FULL_EVIDENCE_SNAPSHOT_FILENAME
+    full_ev_store: Optional[Dict[str, Any]] = None
+    if full_ev_path.exists():
+        loaded_ev = json.loads(full_ev_path.read_text(encoding="utf-8"))
+        if loaded_ev.get("atlas_snapshot_sha256") == basis["atlas_snapshot_sha256"]:
+            full_ev_store = loaded_ev
+
+    if full_ev_store is not None:
+        cluster_by_id = {}
+        for cid in full_ev_store["declared_target_cluster_ids"]:
+            c_pack = full_ev_store["clusters"][cid]
+            desc = dict(c_pack["cluster_descriptor"])
+            if c_pack.get("full_empirical_dataset"):
+                desc["empirical_dataset"] = c_pack["full_empirical_dataset"]
+            cluster_by_id[cid] = desc
+    else:
+        cluster_by_id = {c["cluster_id"]: c for c in basis["spanning_clusters"]}
     total_clusters = len(cluster_by_id)
 
     ranked_results: List[Dict[str, Any]] = []
@@ -1065,6 +1214,19 @@ def evaluate_unified_formulations(
             if disq
             else f"Verified {len(verified_cids)}/{total_clusters} basis regimes (UnificationGain={mdl_gain}, DL={dl_cost})."[:220]
         )
+        emp_refuted_cids = [
+            cid for cid, q in cluster_quant_fits.items() if q.get("evaluated") and not q.get("quantitatively_consistent", True)
+        ]
+        emp_missing_cids = [cid for cid in verified_cids if not cluster_by_id[cid].get("empirical_dataset")]
+        coverage_accounting = {
+            "declared_target_clusters": total_clusters,
+            "symbolically_verified_clusters": len(verified_cids),
+            "empirically_fitted_clusters": len(cluster_quant_fits),
+            "empirically_refuted_or_unidentifiable_clusters": len(emp_refuted_cids),
+            "missing_empirical_observations_clusters": len(emp_missing_cids),
+            "uncovered_clusters": max(0, total_clusters - len(verified_cids)),
+        }
+
         ranked_results.append(
             {
                 "formulation_id": fid,
@@ -1072,6 +1234,7 @@ def evaluate_unified_formulations(
                 "dimensions_ok": dimensions_ok,
                 "symmetry_ok": symmetry_ok,
                 "quantitative_fit": quant_summary,
+                "evidence_coverage_accounting": coverage_accounting,
                 "physics_epistemic_score": epistemic_score,
                 "verified_cluster_ids": verified_cids,
                 "failed_cluster_notes": failed_notes,

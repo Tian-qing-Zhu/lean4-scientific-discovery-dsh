@@ -61,6 +61,10 @@ IMMUTABLE_TCB_FILES: Tuple[str, ...] = (
     "lean4_spec_compiler.py",
     "lean4_proof_gatekeeper.py",
     "physics_epistemic_engine.py",
+    "experimental_data_curator.py",
+    "derivation_pedagogy_compiler.py",
+    "research_problem_compass.py",
+    "dual_gear_policy.py",
 )
 
 MAX_C3_BYTES = 2048
@@ -127,6 +131,7 @@ class Harness2RSIManager:
         self.lemma_index_path = self.tree_dir / "c3_core_memory" / "verified_lemma_index.json"
         self.c5_path = self.tree_dir / "c5_stage0_strategies" / "morphism_and_query_memory.json"
         self.c6_manifest_path = self.tree_dir / "c6_motif_skills" / "manifest.json"
+        self.outcome_ledger_path = self.tree_dir / "attempt_outcome_ledger.json"
         self.tcb_snapshot = compute_tcb_manifest(self.project_root)
         self._ensure_initialized()
         self.validate_tree()
@@ -162,6 +167,11 @@ class Harness2RSIManager:
             )
         if not self.lemma_index_path.exists():
             self.lemma_index_path.write_text(json.dumps({"lemmas": []}, indent=2) + "\n", encoding="utf-8")
+        if not self.outcome_ledger_path.exists():
+            self.outcome_ledger_path.write_text(
+                json.dumps({"processed_retrieval_keys": [], "processed_outcome_keys": []}, indent=2) + "\n",
+                encoding="utf-8",
+            )
 
     def verify_tcb_integrity(self) -> None:
         """Verifies zero bytes changed across all 8 TCB gatekeepers, compilers, and schemas."""
@@ -224,10 +234,14 @@ class Harness2RSIManager:
         locked_spec_lean: str,
         raw_error_text: str,
         error_categories: Set[str],
+        attempt_key: Optional[str] = None,
     ) -> Tuple[List[str], List[str], List[str], List[str]]:
         """Retrieves `(c3_hints, c6_skill_snippets, reusable_lemmas, retrieved_ids)` within O(1) byte caps."""
         self.verify_tcb_integrity()
         retrieved_ids: List[str] = []
+        ledger = json.loads(self.outcome_ledger_path.read_text(encoding="utf-8"))
+        seen_ret_keys = set(ledger.get("processed_retrieval_keys", []))
+        should_increment = (attempt_key is None) or (attempt_key not in seen_ret_keys)
 
         # A. `c3` Always-On Pitfalls (matched by error trigger or category, ordered by empirical win-rate)
         c3_data = json.loads(self.c3_path.read_text(encoding="utf-8"))
@@ -243,10 +257,12 @@ class Harness2RSIManager:
         )
         c3_hints: List[str] = []
         for r in c3_candidates[:3]:
-            r["retrievals"] += 1
+            if should_increment:
+                r["retrievals"] += 1
             retrieved_ids.append(f"c3:{r['rule_id']}")
             c3_hints.append(f"[{r['category']}] {r['fix_guidance']}")
-        self.c3_path.write_text(json.dumps(c3_data, indent=2) + "\n", encoding="utf-8")
+        if should_increment:
+            self.c3_path.write_text(json.dumps(c3_data, indent=2) + "\n", encoding="utf-8")
 
         # B. `c6` On-Demand AST-Triggered Proof Skills (`0` tokens unless `LockedSpec.lean` or error triggers!)
         c6_manifest = json.loads(self.c6_manifest_path.read_text(encoding="utf-8"))
@@ -272,10 +288,17 @@ class Harness2RSIManager:
             if used_bytes + b_len > MAX_COMBINED_ACTIVE_C6_BYTES:
                 continue
             used_bytes += b_len
-            sk["retrievals"] += 1
+            if should_increment:
+                sk["retrievals"] += 1
             retrieved_ids.append(f"c6:{sk['skill_id']}")
             c6_snippets.append(body)
-        self.c6_manifest_path.write_text(json.dumps(c6_manifest, indent=2) + "\n", encoding="utf-8")
+        if should_increment:
+            self.c6_manifest_path.write_text(json.dumps(c6_manifest, indent=2) + "\n", encoding="utf-8")
+            if attempt_key is not None:
+                ret_list = list(ledger.get("processed_retrieval_keys", []))
+                ret_list.append(attempt_key)
+                ledger["processed_retrieval_keys"] = ret_list[-512:]
+                self.outcome_ledger_path.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
 
         # C. Verified `SciDiscovery` Reusable Lemma Signatures
         lemma_data = json.loads(self.lemma_index_path.read_text(encoding="utf-8"))
@@ -288,10 +311,23 @@ class Harness2RSIManager:
 
         return c3_hints, c6_snippets, reusable_lemmas, retrieved_ids
 
-    def record_retrieval_outcome(self, retrieved_ids: List[str], passed: bool) -> List[str]:
-        """Updates empirical win-rates and auto-quarantines low-performing learned rules (`selection.py` fallback)."""
+    def record_retrieval_outcome(
+        self,
+        retrieved_ids: List[str],
+        passed: bool,
+        *,
+        attempt_key: Optional[str] = None,
+        is_infrastructure_fault: bool = False,
+    ) -> List[str]:
+        """Updates empirical win-rates idempotently; infra timeouts never penalize rule win-rates (`P1-04`)."""
         if not retrieved_ids:
             return []
+
+        ledger = json.loads(self.outcome_ledger_path.read_text(encoding="utf-8"))
+        seen_out = set(ledger.get("processed_outcome_keys", []))
+        if attempt_key is not None and attempt_key in seen_out:
+            return []
+
         quarantined_now: List[str] = []
         id_set = set(retrieved_ids)
 
@@ -299,7 +335,9 @@ class Harness2RSIManager:
         for r in c3_data.get("rules", []):
             tag = f"c3:{r['rule_id']}"
             if tag in id_set:
-                if passed:
+                if is_infrastructure_fault and not passed:
+                    r["retrievals"] = max(0, int(r["retrievals"]) - 1)
+                elif passed:
                     r["passes_after_retrieval"] += 1
                 elif (
                     not r.get("pinned", False)
@@ -314,7 +352,9 @@ class Harness2RSIManager:
         for sk in c6_manifest.get("skills", []):
             tag = f"c6:{sk['skill_id']}"
             if tag in id_set:
-                if passed:
+                if is_infrastructure_fault and not passed:
+                    sk["retrievals"] = max(0, int(sk["retrievals"]) - 1)
+                elif passed:
                     sk["passes_after_retrieval"] += 1
                 elif (
                     not sk.get("pinned", True)
@@ -324,6 +364,13 @@ class Harness2RSIManager:
                     sk["quarantined"] = True
                     quarantined_now.append(tag)
         self.c6_manifest_path.write_text(json.dumps(c6_manifest, indent=2) + "\n", encoding="utf-8")
+
+        if attempt_key is not None:
+            out_list = list(ledger.get("processed_outcome_keys", []))
+            out_list.append(attempt_key)
+            ledger["processed_outcome_keys"] = out_list[-512:]
+            self.outcome_ledger_path.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+
         return quarantined_now
 
     # -------------------------------------------------------------------------

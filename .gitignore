@@ -1,6 +1,7 @@
 .venv/
 .vault/
 .dsh-home/
+dist/
 lean_workspace/.lake/
 engine/lean_harness_runs/
 engine/rsi_harness_tree/.rsi.lock
@@ -11,3 +12,8 @@ __pycache__/
 *.trace
 discovery_runs/
 .DS_Store
+client/screenshots/*.png
+!client/screenshots/05-mac-keychain-providers.png
+!client/screenshots/11-compass-lifesciences-llps.png
+!client/screenshots/14-mathml-openquantum.png
+!client/screenshots/15-mathml-lecture.png

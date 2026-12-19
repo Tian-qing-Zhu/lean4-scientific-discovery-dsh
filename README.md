@@ -1,94 +1,71 @@
-# Lean 4 Scientific Discovery, Physics-Epistemic Unification & Harness²-RSI Engine (`v2.5.0-physics`)
+# Lean 4 Scientific Discovery, Dual-Gear Physics/Life-Sciences Epistemic Engine & `SciDiscovery for Mac` (`v2.6.0-dual-gear`)
 
-[![Version](https://img.shields.io/badge/version-2.5.0--physics-blue)](dsh-preset-lean4-discovery/package.json)
-[![Lean 4](https://img.shields.io/badge/Lean_4-Mathlib4_Verified-purple)](lean_workspace/lakefile.toml)
-[![DSH Preset](https://img.shields.io/badge/DeepSeek_Harness_0.3+-Agent_Preset_%26_Kanban-teal)](dsh-preset-lean4-discovery/cordis.patch.yml)
+[![Version](https://img.shields.io/badge/version-2.6.0--dual--gear-1E6B4E)](dsh-preset-lean4-discovery/package.json)
+[![Lean 4](https://img.shields.io/badge/Lean_4-Mathlib4_Verified_(5_Theories)-purple)](lean_workspace/lakefile.toml)
+[![TCB Locked](https://img.shields.io/badge/Immutable_TCB-13_SHA--256_Gatekeepers-darkgreen)](engine/harness2_rsi_manager.py)
+[![macOS Client](https://img.shields.io/badge/macOS_Native-SciDiscovery.app_(ARM64)-teal)](client/README.md)
+[![DSH Preset](https://img.shields.io/badge/DeepSeek_Harness_0.3+-Agent_Preset_%26_Kanban-blue)](dsh-preset-lean4-discovery/cordis.patch.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **English** | [简体中文](#-简体中文说明lean-4-科学发现与物理认识论自进化引擎-v250-physics)
+> **English** | [简体中文](#-简体中文说明lean-4-科学发现双栖寻题罗盘与快慢双挡自进化引擎-v260-dual-gear) | [📖 完整中文使用说明书 (`docs/使用说明书.md`)](docs/使用说明书.md)
 
-An end-to-end **neuro-symbolic scientific discovery, statistical-mechanics / physics-epistemic theory unification, crucial-experiment design, and statement-locked Lean 4 + Mathlib4 autoformalization engine** built as a native **DeepSeek Harness (`dsh >= 0.2.2 / 0.3.0+`)** Agent Preset with live **Agent Teams Kanban** orchestration and heterogeneous multi-model routing (**Gemini 4 Lead + GPT-6.2-Astra Prover**).
+An end-to-end **neuro-symbolic scientific discovery, experimental-physics & quantitative life-sciences problem compass, statistical-mechanics theory unification, crucial-experiment separation theorem compiler, zero-skip bilingual MathML lecture generator, and statement-locked Lean 4 + Mathlib4 autoformalization engine** — shipping both as a **native Apple Silicon macOS desktop app (`SciDiscovery for Mac`)** and as a **DeepSeek Harness (`dsh >= 0.2.2 / 0.3.0+`)** Agent Preset.
+
+![SciDiscovery for Mac — Native W3C MathML Formulas & Bilingual Zero-Skip Expandable Derivation Lecture](client/screenshots/14-mathml-openquantum.png)
+
+![Stage -1 Research Problem Compass for Quantitative Life Sciences & Experimental Physics](client/screenshots/11-compass-lifesciences-llps.png)
+
+---
+
+## What's New in `v2.6.0-dual-gear`
+
+1. **Dual-Gear Epistemic Governance (`--gear explore | strict-release`) & 13-File Cryptographic TCB** (`engine/dual_gear_policy.py`)
+   - **`explore` Gear (Default Agile Lab Pre-Experiment Mode)**: Fast iteration for small-sample wet-lab / condensed-matter pilot runs (`N < 12`), transparent sensitivity advisories on empirical error-bar estimation, and autonomous unattended Expressive specification synthesis.
+   - **`strict-release` Gear (Publication & Library Archival Audit Mode)**: Byte-pinned **`ProofReceipt`** chain-of-custody (any 1-byte post-audit edit invalidates `commit-theory`), **4-Axis `Claim` Governance** (`formal` / `fidelity` / `empirical` / `novelty` via `claim-audit` blocking surrogate-to-continuum overclaiming), one-shot confirmation-split sealing, post-merge `#print axioms` re-verification, and dependency-graph **`impact-check`**.
+   - **Anti-Streetlight Merit vs. Proving Separation & Tiered RSI Ledger**: Decouples scientific merit ranking from Lean 4 proof difficulty in `triage_gatekeeper.py`, enforces transactional `CrucialExperiment` verification before archival when $\ge 2$ rival mechanisms survive, and isolates `Harness²` RSI rule win-rates by model tier (`astra | luna | carbon_low`) with idempotent `attempt_outcome_ledger.json`.
+
+2. **Stage -1 Experimental Physics & Life-Sciences Research Problem Compass (`compass-probe / audit / promote`)** (`engine/research_problem_compass.py`)
+   - **4 Structural Fault-Line Operators** (replacing free-form topic brainstorming): *(i)* Crucial Orthogonal Perturbation Disambiguation, *(ii)* Neglected Anomaly Corner Rescue, *(iii)* Mean-Degenerate Fluctuation/Dynamics Symmetry Breaking, and *(iv)* Cross-System Dimensionless Data Collapse.
+   - **Domain-Specific Reality Gates**: Multi-source literature fault-line & live scoop probing across **PubMed, EuropePMC, bioRxiv, arXiv, and OpenAlex**; SymPy proof of **ratiometric fold-change / fluorescence gain-factor ($\alpha_{\mathrm{gain}}$) cancellation**; laboratory instrument-constraint conflict detection; and correlated $(q_{\max}, x_{1/2})$ calibration error propagation for **$3\sigma$ biological/physical replicate SNR budgets**.
+   - **"Eyes-Open Topic Selection, Eyes-Closed Solving"**: Renders a 3-tier Pareto board (**🏔️ Grand Challenge + 3-Step Decomposed MVP Ladder**, **🎯 Sweet-Spot Flagship**, **⚡ Tactical Quick-Win**) with Red-Team referee critique, then seals competing citations into `.vault/` (`0o600`) upon one-click handoff (`compass-promote`).
+
+3. **Zero-Skip Bilingual (中文 + English) 3-Layer Expandable Derivation Lecture Compiler & Offline W3C MathML Typesetting** (`engine/derivation_pedagogy_compiler.py`)
+   - **0-Token SymPy 5-Stage `sp.latex` Derivation**: Automatically derives and typesets 7D SI balance, denominator positivity (pole-free guard), $x \to 0^+$ onset scaling, $x \to +\infty$ plateau & $x_{1/2}$, and factored 1st/2nd derivatives & inflection roots.
+   - **Line-by-Line Lean 4 Tactic Decompiler & Anti-Handwaving Auditor**: Translates opaque proof tactics (`field_simp`, `nlinarith`, `positivity`, `rw [div_lt_iff₀]`) into 3-layer expandable pedagogical cards (*Backbone Transition* $\to$ *Scratchpad Algebraic Substeps* $\to$ *Motivation / Domain Guard / Physical Intuition*) and rejects hand-waving phrases ("obviously", "trivially", "显然").
+   - **100% Offline KaTeX-to-W3C-MathML Engine**: Bundled `client/static/vendor/katex.min.js` compiles multi-line `$$...$$`, `\begin{aligned}`, nested `\frac`/`\sqrt`, and mid-stream SSE formulas into native vector W3C `<math>` trees rendered via system `STIX Two Math` fonts with zero external CDN requests.
+
+4. **`SciDiscovery for Mac` Native ARM64 Desktop Client & macOS Keychain 12-Provider Token Router** (`client/`)
+   - Native Objective-C Cocoa + `WKWebView` macOS app (`client/macos/SciDiscoveryApp.m`, `./client/macos/build_mac_app.sh`) with unified traffic-light titlebar, menu-bar live token counter (`∀`), Finder drag-and-drop, native `NSSavePanel` (`⌘S`), and live SHA-256 hot-reload version badge (`刷新版本 ↻` / `⌘R`).
+   - Hardware-encrypted **macOS Keychain (`org.scidiscovery.lean4-client`)** token router dispatching per-role calls across **Google Gemini, OpenAI/ChatGPT, DeepSeek (V3/R1), Anthropic Claude, OpenRouter, SiliconFlow, DashScope, Moonshot, Zhipu, local Ollama/vLLM, local DSH Astra CLI, and zero-API-key local `agy` Gemini 4 / Claude 5.5 subscription bridge**.
+
+5. **5th Flagship Verified `SciDiscovery` Module: `OpenQuantumGeneralPhenomenonTheory.lean` (1,486 Lines, 73 Theorems, `0` `sorry`)**
+   - Unifies non-equilibrium steady-state coherence & quantum Zeno crossover, 2-level GKSL/Lindblad density-matrix positivity & $T_2 < T_1$ decoherence inequality, Kraus operator-sum channels, Hilbert–Schmidt purity dissipation, exact trace-distance contraction & non-Markovian pseudomode revival, Wootters concurrence ESD, and **quantum detailed balance & Spohn irreversible entropy production ($\sigma \ge 0$)** — kernel-verified under `{propext, Classical.choice, Quot.sound}` and locked in `SciDiscovery/Regression/Suite.lean`.
+
+---
+
+## Core Physics-Epistemic Foundation (`v2.5.0-physics` Pillars)
+
+- **Stage 0.0 Chaotic Experimental Data Curator (`curate-raw-data`)**: Read-only parsing of messy lab dumps (`.csv`/`.tsv`/`.dat`/`.txt`), 7D SI normalization, thermal-settling & ADC rail-clipping removal (`H -> O` effective physical window), Lagrange quadratic error-bar $\hat{\sigma}_y$ estimation, coercive hysteresis branch splitting, and EMI spike vs. genuine phase-transition preservation.
+- **Symmetry Group Typing ($\mathcal{P}, \mathcal{T}, \mathrm{SO}(d), \mathrm{U}(1)$) & Onsager–Casimir Reciprocity Gate**: Enforces spatial parity, time-reversal, tensor rank, gauge charge, and $O(-\mathbf{B}, -\mathbf{M}) = \eta_{\mathrm{Ons}}\, O(\mathbf{B}, \mathbf{M})$.
+- **Error-Bar Likelihood, BIC / Laplace $\ln Z$ & Fisher Identifiability**: Multi-start Levenberg–Marquardt fitting with exact Jacobi eigendecomposition of the log-parameter Fisher Information Matrix $I_F$.
+- **Variational Landau–Ginzburg Phase-Transition Track (`IsLocalMin`) & Essential Singularities**: Unlocks $\mathbb{Z}_2$ spontaneous symmetry breaking ($y_1 \neq y_2$) and Arrhenius/Kondo/WKB $e^{-C/x^\gamma}$ flat onsets.
+- **Formal Lean 4 Crucial-Experiment Separation Theorems (`compile-crucial-experiment`)**: Auto-discovers scale-free probe multipliers $\lambda^*$ with joint $(q_{\max}, x_{1/2})$ calibration uncertainty propagation and kernel-proves `crucial_experiment_disjoint`.
 
 ![Architecture Overview](dsh-preset-lean4-discovery/docs/preview.svg)
 
 ---
 
-## What's New in `v2.5.0-physics` (Physics-Epistemic & DSH `0.3.0+` Upgrade)
-
-1. **Physical Symmetry Group Typing ($\mathcal{P}, \mathcal{T}, \mathrm{SO}(d), \mathrm{U}(1)$) & Onsager–Casimir Reciprocity Gate** (`engine/physics_epistemic_engine.py`)
-   - Extends dimensional checking beyond 7D scalar SI vectors to track **spatial parity ($\mathcal{P} = \pm 1$)**, **time-reversal ($\mathcal{T} = \pm 1$)**, **$\mathrm{SO}(d)$ tensor rank**, and **$\mathrm{U}(1)$ gauge charge** across every SymPy AST operator (`Add`, `Mul`, `Pow`, and odd/even/asymmetric transcendentals), distinguishing reversible equilibrium states from dissipative gradient flows.
-   - Symbolically enforces **Onsager–Casimir time-reversal reciprocity** on transport observables ($O(-\mathbf{B}, -\mathbf{M}) = \eta_{\mathrm{Ons}}\, O(\mathbf{B}, \mathbf{M})$ over all $\mathcal{T}$-odd fields), immediately catching symmetry-violating ansatzes (such as $\sigma_{xy}(B) = +\sigma_{xy}(-B)$) that pass scalar SI checks.
-
-2. **Empirical Error-Bar Likelihood, BIC / Laplace Bayesian Evidence & Fisher Identifiability**
-   - Zero-C-dependency multi-start log-parameterized **Levenberg–Marquardt** weighted nonlinear least-squares fitter over raw experimental points $(x_i, y_i \pm \sigma_i)$ with exact 2-sided Jacobi symmetric eigendecomposition of the log-parameter **Fisher Information Matrix $I_F$**.
-   - Computes $\chi^2/\mathrm{dof}$, Gaussian log-likelihood, $\mathrm{AIC}$, $\mathrm{BIC}$, and **Laplace log-evidence $\ln Z$** (penalizing sloppy parameter volume via $-\frac{1}{2}\ln\det I_F$): quantitatively separates crossover curves that share 100% identical qualitative boundary invariants (e.g., Fermi/Langmuir $\frac{x}{x+K}$ vs. mean-field $\tanh(x/K)$ vs. Poisson $1 - e^{-x/K}$) and rejects unidentifiable sloppy parameter combinations ($\kappa(I_F) > 10^8$).
-
-3. **Variational Landau–Ginzburg Phase-Transition Track (`IsLocalMin`), Non-Perturbative Essential Singularities & Singular Perturbations**
-   - **Unlocks Phase Transitions & Spontaneous Symmetry Breaking**: Adds `--equilibrium-mode variational_minima`, compiling smooth analytic free-energy functionals $\mathcal{F}(p, x, y)$ into Mathlib4 `IsLocalMin (LockedFreeEnergy p x) y` obligations instead of rigid global uniqueness (`∃! y`)—enabling symmetric disordered minima ($y = 0$ for $x \ge x_c$), $\mathbb{Z}_2$-broken bistable/hysteretic minima ($y_1 \neq y_2$ for $x < x_c$), and critical non-analytic order parameters derived from analytic free energies.
-   - **Essential-Singularity & Singular-Perturbation Limits**: Verifies flat non-perturbative onsets ($e^{-\Delta/(k_B T)}$ Arrhenius, $e^{-1/(J\rho_0)}$ Kondo, $e^{-S_0/\hbar}$ WKB via $\lim_{x\to 0^+} -x^\gamma \ln y(x) = C_{\mathrm{act}} > 0$) where power-series extraction fails, and evaluates post-solve directional singular limits $\lim_{\epsilon \to 0^+} O(x; \epsilon)$ without premature `xreplace(eps=0)` boundary-layer collapse.
-
-4. **Anomaly-Driven Hidden-Variable Triggers & Expressive-Track Semantic Fidelity Audit**
-   - Replaces blind majority-vote singleton quarantine with **5-class structured physical anomaly recognition** (Kondo/NDR monotonicity reversal, cooperative inflection/hysteresis emergence, superfluid/zero-resistance gap opening, critical-exponent universality shift, and high-field breakdown), emitting `anomaly_hidden_variable_triggers` and supporting `--anomaly-policy promote_hidden_variable`.
-   - Audits Expressive-Track `LockedSpec.lean` files (`continuum_analytic_or_variational`, `hybrid_continuum_and_finite_quotient`, or `finite_algebraic_surrogate`) so finite discrete surrogates can never masquerade as continuum PDE/field-theory proofs.
-
-5. **Formal Lean 4 Crucial-Experiment Separation Theorem Auto-Compiler (`compile-crucial-experiment`)**
-   - Given two surviving rival mechanisms $M_A$ and $M_B$, symbolically calibrates the half-saturation point $q(x_{1/2}) = \frac{1}{2} q_{\max}$, discovers the probe multiplier $\lambda^*$ maximizing the **parameter-cone-invariant separation gap** $\Delta R = |R_{\lambda^*}(M_A) - R_{\lambda^*}(M_B)|$ for $R_\lambda = q(\lambda x_{1/2})/q_{\max}$, outputs required $2\sigma / 5\sigma$ experimental precision, and **auto-compiles + kernel-verifies (`lake env lean` + `#print axioms`) a `sorry`-free Lean 4 theorem `crucial_experiment_disjoint`** across $(0,\infty)^{k_A} \times (0,\infty)^{k_B}$.
-
-6. **DSH `0.3.0+` Native Agent Preset Compatibility Fix**
-   - Resolves `PresetTree` profile-root `baseUrl` resolution in DeepSeek Harness `0.3.0+` via `ctx.get('pluginPackages')` and `realpathSync` symlink resolution so the Agent Preset **`Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)`** (`id: lean4-discovery`) mounts cleanly with `24/24` active child plugins and zero `broken` diagnostics out of the box.
-
----
-
-## Core Architecture
-
-1. **Stage -1: Persistent Multi-Phenomenon Atlas, Anomaly Triggers & Hybrid Physics-MDL Unification** (`engine/phenomenon_atlas_unifier.py`, `engine/physics_epistemic_engine.py`)
-   - **Lock-Free Map-Reduce Literature Ingestion**: Parallel `atlas-extractor` subagents normalize heterogeneous papers, units (`Pa` / `kPa` / `bar`), symmetry quantum numbers, and `(x_i, y_i +/- sigma_i)` benchmarks in $O(1)$ isolated context into staged JSON records, merged via `fcntl.flock` into `phenomenon_atlas.jsonl`.
-   - **Zero-Token `<= 6 KB` Sufficient Basis Compiler**: Extracts exact rational **Buckingham-$\Pi$ dimensionless groups**, builds a 4-relation Subsumption Lattice DAG, and emits structured `anomaly_hidden_variable_triggers`.
-   - **Anti-Patchwork Specialization Closure & Quantitative Evidence Tournament**: Verifies algebraic, singular-perturbation, and essential-singularity regime specializations alongside $(\mathcal{P}, \mathcal{T}, \mathrm{SO}(d), \mathrm{U}(1))$ symmetry, ranking master theories jointly by `UnificationGain` and Laplace log-evidence $\ln Z$.
-
-2. **Stage 0 & Stage 1: Air-Gapped `<= 8 KB` Literature Firewall & Symmetry/Likelihood-Gated Double-Blind Triage** (`engine/literature_boundary_firewall.py`, `engine/triage_gatekeeper.py`)
-   - **6-Gate Zero-Token Compression Boundary**: Enforces SHA-256 target locking (`0o444`), 7D SI + $(\mathcal{P}, \mathcal{T}, \text{Onsager})$ symmetry balance, numerical non-vacuity witnesses, Fisher identifiability, scale-invariant clone quotienting, and off-workspace `.vault/` citation sealing before `blind-critic` evaluation.
-   - **Verifier-Guided Multi-Probe `Probe–Compose`**: Pools surviving mechanisms across $1\text{–}4$ parallel literature search probes purely by deterministic Gate 0–5 yield.
-
-3. **Stage 1.5: Tri-Mode Specification Auto-Compiler & Crucial-Experiment Generator** (`engine/lean4_spec_compiler.py`, `engine/hybrid_spec_enhancer.py`, `engine/physics_epistemic_engine.py`)
-   - **Fast-Track (`0` LLM Tokens)**: Compiles single-phenomenon and multi-regime SymPy ASTs into read-only `LockedSpec.lean` (`0o444`), enforcing `Function.Surjective paramProj`, multi-regime `LockedMasterPostulate` slice coupling, fractional `Real.rpow` onsets, and second-order curvature/S-curve inflection witnesses.
-   - **Variational Phase-Transition Track (`0` LLM Tokens, `--equilibrium-mode variational_minima`)**: Compiles Landau–Ginzburg free-energy functionals $\mathcal{F}(p, x, y)$ into `IsLocalMin` phase-transition & spontaneous symmetry-breaking obligations (`y₁ ≠ y₂`).
-   - **Expressive-Track (Astra `xhigh` + Fidelity Audit)**: Escalates higher-order differential, operator-algebraic, matrix/spectral, or measure-theoretic models to `spec-formalizer` while enforcing `Function.Surjective` parameter-cone non-degeneracy, `1 + K` `Nonempty` subtype witnesses, and transparent `fidelity_grade` auditing.
-
-4. **Stage 2: 4-Gate `#print axioms` Kernel Audit, 9-File SHA-256 `Harness²` RSI & `SciDiscovery` Regression Library** (`engine/lean4_proof_gatekeeper.py`, `engine/harness2_rsi_manager.py`, `engine/scientific_lean_harness.py`)
-   - **Out-of-Band Nonce-Pinned Audit**: Scans against 14 metaprogramming/exploit vectors (`sorry`, `axiom`, `native_decide`, `@[extern]`, `#eval`, macros) and verifies transitive `#print axioms` (`{propext, Classical.choice, Quot.sound}`).
-   - **Cryptographically Guarded `Harness²` Self-Improvement (`rsi_harness_tree/`)**: Bounded `c3` (`<= 2 KB`), `c5` (`<= 2 KB`), `c6` (`0` idle tokens), and `c7` (`0` LLM tokens) memory with an **Immutable 9-File SHA-256 TCB Guard** and **Epistemic Neutrality Scanner**.
-   - **Atomic `SciDiscovery` Library Commits (`lean_workspace/`)**: Merges verified theories into `SciDiscovery/Theories/<Name>.lean` (4 verified modules shipped: `TwoStateBlockingIsotherm`, `UnifiedKineticArrheniusFlow`, `CategoricalHallMinimalQuotient`, and `MultimodalCoherenceTransitionTheory`), appends immutable type-signature locks to `SciDiscovery/Regression/Suite.lean`, and runs full `lake build` with atomic rollback on regression.
-
----
-
-## Featured Case Studies & Verified `SciDiscovery` Modules
+## Featured Case Studies & Verified `SciDiscovery` Theory Library
 
 1. **Observation-Fibered Two-Scale Emergent Coherence Theory (OFECT): 40 Lean 4 Theorems, Unconventional Superconductivity Unification & De Novo Discovery of 6 Unreported Superconductors**
    - Walkthrough (EN/中文): [`examples/ofect_superconductivity_discovery/README.md`](examples/ofect_superconductivity_discovery/README.md)
    - 4 Zero-`sorry` Lean 4 + Mathlib4 Modules (`3,136` lines, `40` theorems): [`ObservationFiberedTransitionTheory.lean`](examples/ofect_superconductivity_discovery/lean/ObservationFiberedTransitionTheory.lean) · [`OFECTAdvancedExtensions.lean`](examples/ofect_superconductivity_discovery/lean/OFECTAdvancedExtensions.lean) · [`OFECT_S6_FluxoidAndVortexMatter.lean`](examples/ofect_superconductivity_discovery/lean/OFECT_S6_FluxoidAndVortexMatter.lean) · [`OFECT_MaterialPredictions.lean`](examples/ofect_superconductivity_discovery/lean/OFECT_MaterialPredictions.lean)
    - 5 Standalone Vector PDF Monographs: [`OFECT-S6-Experimental-and-Mathematical-Exploration.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-S6-Experimental-and-Mathematical-Exploration.pdf) · [`OFECT-De-Novo-Unreported-Superconductors.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-De-Novo-Unreported-Superconductors.pdf) · [`OFECT-Superconducting-Material-Predictions.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-Superconducting-Material-Predictions.pdf) · [`OFECT-v2-Deep-Mathematics-and-Superconductivity-Frontiers.pdf`](examples/ofect_superconductivity_discovery/papers/OFECT-v2-Deep-Mathematics-and-Superconductivity-Frontiers.pdf) · [`Abstract-Mathematical-Formulation.pdf`](examples/ofect_superconductivity_discovery/papers/Abstract-Mathematical-Formulation.pdf)
    - Brillouin-Zone Bloch + Fubini–Study Quantum-Metric De Novo Discovery (`0` prior arXiv/OpenAlex hits) & 35-Superconductor Retrodiction / 5-Regime Blind-Spot Audit: [`discover_unreported_superconductors.py`](examples/ofect_superconductivity_discovery/scripts/discover_unreported_superconductors.py) · [`benchmark_discovered_superconductors.py`](examples/ofect_superconductivity_discovery/scripts/benchmark_discovered_superconductors.py)
-2. **Expanded Categorical Hierarchy & Minimal Observable Quotients of Finite-Temperature Hall Response (`CategoricalHallMinimalQuotient.lean`)**
-   - Walkthrough (EN/中文): [`examples/categorified_hall_effect/README.md`](examples/categorified_hall_effect/README.md) · Full Report: [`DISCOVERY_REPORT_ZH.md`](examples/categorified_hall_effect/DISCOVERY_REPORT_ZH.md)
-   - 4-Page Typeset Monograph: [`Expanded-Categorical-Hall.pdf`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf) · [`Expanded-Categorical-Hall.tex`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.tex)
-   - Six-Framework Analysis & 33 Verified Primary Sources: [`six_frameworks_analysis.md`](examples/categorified_hall_effect/structures/six_frameworks_analysis.md) · [`verified_bibliography.md`](examples/categorified_hall_effect/structures/verified_bibliography.md)
-   - $64 \times 64$ Brillouin-Mesh 95-Metric Matrix Suite: [`structural_checks.py`](examples/categorified_hall_effect/checks/structural_checks.py)
-   - 542-Line `sorry`-Free Mathlib4 Module: [`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean)
-3. **Multi-Modal Superconducting Coherence Transition, Percolation Lattice & Flux-Pinning Non-Commutativity (`MultimodalCoherenceTransitionTheory.lean`)**
-   - 1,109-Line `sorry`-Free 4-Regime Unified Mathlib4 Module: [`lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean`](lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean)
-4. **4-Regime Unified Surface-Kinetic Arrhenius Flow (`UnifiedKineticArrheniusFlow.lean`) & Two-State Blocking Isotherm (`TwoStateBlockingIsotherm.lean`)**
-   - [`lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean`](lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean) · [`lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean`](lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean)
-
----
-
-## Hybrid Multi-Model Architecture (Gemini 4 Lead + GPT-6.2-Astra Prover)
-
-| Pipeline Stage & Role | Target Model | Rationale |
-| :--- | :--- | :--- |
-| **Team Lead** + `registry-architect` + parallel `atlas-extractor` + `seed-anchor` + multi-probe `lit-search` | **Gemini 4** (Main Session + Native Subagents) | 1M-token context, native multimodal PDF/figure reading, high-concurrency extraction, and live Agent Teams Kanban orchestration without burning prover quota |
-| `master-unifier` + `sketch-proposer` + `blind-critic` + Expressive `spec-formalizer` | **GPT-6.2-Astra** (`high` / `xhigh`) | Deep symbolic master-equation & free-energy synthesis, air-gapped double-blind critique, and higher-order Mathlib4 operator modeling |
-| `lean4-prover` + `unified-lean4-prover` | **GPT-6.2-Astra** (`max` / `xhigh`) | Interactive Mathlib4 compilation, `∃!` / `IsLocalMin` equilibrium & multi-regime joint theorem proving (via bridged DSH `subagent` with automatic headless `run-astra-worker` fallback) |
+2. **`OpenQuantumGeneralPhenomenonTheory.lean` (1,486 lines · 73 theorems/lemmas · `0` `sorry`)**: Non-equilibrium steady-state coherence, quantum Zeno crossover, GKSL/Lindblad $T_2 < T_1$ bound, trace-distance revival, and Spohn irreversible entropy production — [`lean_workspace/SciDiscovery/Theories/OpenQuantumGeneralPhenomenonTheory.lean`](lean_workspace/SciDiscovery/Theories/OpenQuantumGeneralPhenomenonTheory.lean)
+3. **`MultimodalCoherenceTransitionTheory.lean` (1,109 lines · 6 flagship theorems · `0` `sorry`)**: 4-regime superconducting coherence transition, percolation lattice & flux-pinning non-commutativity — [`lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean`](lean_workspace/SciDiscovery/Theories/MultimodalCoherenceTransitionTheory.lean)
+4. **Expanded Categorical Hierarchy & Minimal Observable Quotients of Finite-Temperature Hall Response (`CategoricalHallMinimalQuotient.lean`, 542 lines + 4-page monograph)**: [`examples/categorified_hall_effect/README.md`](examples/categorified_hall_effect/README.md) · [`Expanded-Categorical-Hall.pdf`](examples/categorified_hall_effect/paper/Expanded-Categorical-Hall.pdf) · [`lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean`](lean_workspace/SciDiscovery/Theories/CategoricalHallMinimalQuotient.lean)
+5. **`UnifiedKineticArrheniusFlow.lean` (9 theorems) & `TwoStateBlockingIsotherm.lean` (3 theorems)**: [`lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean`](lean_workspace/SciDiscovery/Theories/UnifiedKineticArrheniusFlow.lean) · [`lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean`](lean_workspace/SciDiscovery/Theories/TwoStateBlockingIsotherm.lean)
 
 ---
 
@@ -107,17 +84,32 @@ cd lean4-scientific-discovery-dsh
 ./scripts/setup.sh --link-mathlib /path/to/existing/mathlib4-project --configure-agy-bridge
 ```
 
-### 2. Enable in DeepSeek Harness Desktop (`0.3.0+`)
+### 2. Launch `SciDiscovery for Mac` OR Enable in DeepSeek Harness (`0.3.0+`)
 
-1. Open **DeepSeek Harness** $\to$ **Plugins** $\to$ **Add plugin**, and select `./dsh-preset-lean4-discovery` (its `cordis.patch.yml` resolves the repository root dynamically via `pluginPackages` / symlink `realpathSync`—zero manual path editing required).
-2. Start a **New Session**, open the **Agent Preset (`Agent 预设`)** picker, select **「Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)」**, and choose **`Gemini 4`** (recommended for hybrid Gemini-Lead + Astra-Prover routing) or **`GPT-6.2-Astra`**.
+- **Option A — Native macOS Desktop App (`SciDiscovery for Mac`) & Web Client**:
+  ```bash
+  # Build signed dist/SciDiscovery.app & dist/SciDiscovery-2.6.0-macOS-arm64.dmg (or download from GitHub Releases)
+  ./client/macos/build_mac_app.sh
+  open dist/SciDiscovery.app
 
-### 3. Run the 11-Suite Verification & Full `SciDiscovery` Regression Harness
+  # Or launch the local Web client directly on http://127.0.0.1:8788
+  ./start_client.command
+  ```
+- **Option B — DeepSeek Harness Native Agent Preset (`0.3.0+`)**:
+  1. Open **DeepSeek Harness** $\to$ **Plugins** $\to$ **Add plugin**, and select `./dsh-preset-lean4-discovery`.
+  2. Start a **New Session**, open **Agent Preset (`Agent 预设`)**, and select **「Lean 4 科学发现与自进化理论引擎 (v2.6.0 · Gemini 主控 + Astra 证明)」**.
+
+### 3. Run the Full 18-Suite Verification & `SciDiscovery` Regression Harness
 
 ```bash
 PY=./.venv/bin/python
+$PY tests/test_dual_gear_upgrade.py
 $PY engine/discovery_cli.py preflight
 $PY engine/discovery_cli.py rsi-status
+$PY engine/dual_gear_policy.py --self-test
+$PY engine/research_problem_compass.py --self-test
+$PY engine/derivation_pedagogy_compiler.py --self-test
+$PY engine/experimental_data_curator.py --self-test
 $PY engine/physics_epistemic_engine.py --self-test
 $PY engine/rsi_harness_tree/c7_helper_scripts/sympy_linear_combination_synthesizer.py --self-test
 $PY engine/harness2_rsi_manager.py --self-test
@@ -134,42 +126,28 @@ $PY engine/scientific_lean_harness.py --verify-library
 
 ---
 
-## 简体中文说明（Lean 4 科学发现与物理认识论自进化引擎 `v2.5.0-physics`）
+## 简体中文说明（Lean 4 科学发现、双栖寻题罗盘与快慢双挡自进化引擎 `v2.6.0-dual-gear`）
 
-本项目面向 **DeepSeek Harness (`dsh >= 0.2.2 / 0.3.0+`)** 提供一套开箱即用的 **神经符号科学发现、物理对称性与误差棒似然审计、跨论文多现象图谱统一（Hybrid MDL + Laplace $\ln Z$）、判决性实验设计（Crucial Experiment）与陈述锁定 Lean 4 + Mathlib4 自动形式化引擎（`v2.5.0-physics`）**，默认自动开启 **Agent Teams 原生实时看板**。
+> 📖 **完整操作手册**：详见 [`docs/使用说明书.md`](docs/使用说明书.md)（涵盖桌面客户端、快慢双挡选择、六大实战科研工作流、DSH 监督口令与 28 个 CLI 子命令全表）。
 
-### `v2.5.0-physics` 五大物理认识论升级
+本项目提供一套面向 **实验物理、生命科学/生物物理、理论物理与应用数学** 的端到端神经符号科学发现系统，同时支持 **`SciDiscovery for Mac` 原生桌面客户端** 与 **DeepSeek Harness (`dsh >= 0.2.2 / 0.3.0+`) 智能体预设**。
 
-1. **物理对称性群（$\mathcal{P}, \mathcal{T}, \mathrm{SO}(d), \mathrm{U}(1)$）与 Onsager–Casimir 倒易门禁**：在 7 维 SI 标量量纲之外自动校验空间反演、时间反演、张量阶与规范荷守恒，并对输运响应强制执行 $O(-\mathbf{B}, -\mathbf{M}) = \eta_{\mathrm{Ons}}\, O(\mathbf{B}, \mathbf{M})$ 时间反演倒易律。
-2. **实验误差棒定量似然、BIC / Laplace 证据与 Fisher 病态参数识别**：支持原始实验数据 $(x_i, y_i \pm \sigma_i)$ 的对数参数化 Levenberg–Marquardt 拟合与对数坐标 Fisher 信息矩阵特征值分解，定量区分具有相同定性渐近极限的不同统计物理机制（如 $\frac{x}{x+K}$ vs $\tanh(x/K)$ vs $1-e^{-x/K}$），并自动淘汰不可辨识的冗余参数组合。
-3. **`IsLocalMin` 变分自由能相变轨道与非微扰本性奇点极限**：通过 `--equilibrium-mode variational_minima` 从光滑 Landau–Ginzburg 自由能 $\mathcal{F}(p, x, y)$ 零成本编译 Mathlib `IsLocalMin` 局部极小命题，解锁一级/二级相变、$\mathbb{Z}_2$ 自发对称性破缺、双稳态共存极小分支 $y_1 \neq y_2$ 与磁滞；同时原生支持 Arrhenius/Kondo/WKB 本性奇点 $e^{-C/x^\gamma}$ 与先求解后取极限的奇异摄动边界校验。
-4. **反常实验隐藏变量触发器与 Expressive 语义保真审计**：不再盲目按多数票将单篇冲突实验当作噪声丢弃，而是自动识别 Kondo 单调性反转、协同拐点涌现、零电阻跌落、临界指数漂移等 5 类结构化反常并提示缺失隐藏变量（支持 `--anomaly-policy promote_hidden_variable` 升格进核心基底）；对高阶 `LockedSpec.lean` 自动审计 `continuum_analytic_or_variational` vs `finite_algebraic_surrogate` 保真等级。
-5. **竞争理论「判决性实验（Crucial Experiment）」Lean 4 分离定理自动编译**：对任意两个存活竞争机制，通过 `compile-crucial-experiment` 自动标定半饱和点并搜索最大化参数锥不变分离间隙的探测点 $x^* = \lambda^* x_{1/2}$，输出 $2\sigma / 5\sigma$ 所需测量精度，并在 Lean 4 内核中自动证明全参数正锥预测不相交定理 `crucial_experiment_disjoint`。
+### `v2.6.0-dual-gear` 五大核心升级
 
-### 四大科研拓扑（自动路由）
-
-1. **`atlas`（多现象增量图谱与跨区域统一模式）**：多篇跨单位论文并发对齐入库（`fcntl.flock` 排他锁）、零 Token 求解 Buckingham-$\Pi$ 无量纲群 + 反常隐藏变量触发器 + `<= 6KB` 包含格充分基、对称性/似然/MDL 联合锦标赛，以及带 **`1 + K` 分区域非空见证** 与 **主方程切片耦合锁** 的联合 Lean 4 证明。
-2. **`hybrid`（图谱 + 跨学科结构借用融合模式）**：在 `<= 6KB` 充分基上触发去行话跨学科结构检索（自动注入 `c5` 量纲态射经验，引文封存入工作区外 `.vault/` 双盲保险箱）。
-3. **`frontier`（单现象多探针 `Probe–Compose` 双盲模式）**：种子论文单向目标锁 + 多探针双环检索与 6 道零 Token `<= 8KB` 防火墙 + 双盲分诊 + 判决性实验分离定理 + 满射参数锥（`Function.Surjective paramProj`）与 `∃!` / `IsLocalMin` Lean 4 证明。
-4. **`direct`（直接现象分诊模式）**：从文字描述的宏观现象、对称性量子数与实验基准数据直接启动双盲分诊与形式化验证。
-
-### 实时监督口令速查
-
-运行全程只读用户原稿，一切运行状态仅写入当前工作区 `discovery_runs/<slug>/`：
-
-| 口令 | 主控智能体响应动作 |
-| :--- | :--- |
-| `进度` | 读取 `STATUS.md` 返回三行进度摘要 + 阶段/模型路由状态表 |
-| `查看记忆` / `RSI状态` | 运行 `discovery_cli.py rsi-status` 巡检 9 个 TCB SHA-256 指纹、`c3`/`c5`/`c6` 规则胜率与已入库定理 |
-| `物理审计 <提案JSON>` | 运行 `physics-audit` 检验 $(\mathcal{P},\mathcal{T},\mathrm{SO}(d),\mathrm{U}(1))$ 与 Onsager 倒易对称性、实验误差棒 BIC/Laplace/Fisher 可辨识性及 `LockedSpec` 连续/有限保真等级 |
-| `判决实验 <P_A> <P_B>` | 运行 `compile-crucial-experiment` 自动合成并在 Lean 4 内核中证明两竞争机制的全参数锥可观测分离定理 `crucial_experiment_disjoint` |
-| `异常升格` | 运行 `atlas-compile-basis --anomaly-policy promote_hidden_variable` 将违背多数共识的结构化物理反常升格为核心基底簇并提示隐藏变量 |
-| `入库 <论文路径...>` | 用 Gemini 并行抽取新论文加锁合入 `phenomenon_atlas.jsonl` 并零成本刷新充分基 |
-| `入库理论 <TheoryName>` | 运行 `commit-theory` 将获证机制原子归档至 `SciDiscovery` Lean 4 理论库并执行全库回归编译 |
-| `查看图谱` | 展示总入库文献数、Buckingham-$\Pi$ 群、核心簇权重、包含格有向边与反常隐藏变量假说 |
-| `调整覆盖率 <0.5~1.0>` | 记入 `DIRECTIVES.md`，调整 MDL 最小区域覆盖率阈值并重跑裁决 |
-| `启动统一证明` / `并行证明` | 对当前图谱发起完整统一形式化闭环，或在 Stage 2 并行派生多个 Astra Prover 竞速攻关 |
-| `加一条：<新约束>` / `停` / `继续` / `解封溯源` | 动态追加研究判据、暂停/恢复派单，或提前解封 `.vault/` 跨学科引文账本 |
+1. **快慢双挡认识论治理（`--gear explore | strict-release`）与 13 项 SHA-256 TCB 铁壁**：
+   - **`⚡ 探索挡（explore，默认）`**：面向实验室小样本预实验敏捷迭代，保留误差棒敏感性透明提示与高阶规格全自动无人值守合成；
+   - **`🛡️ 发刊审计挡（strict-release）`**：开启绑定源码字节摘要的 **`ProofReceipt` 入库凭证**（审计后改 1 字节即拦截）、**4 轴 `Claim` 防夸大措辞门禁（`claim-audit`）**、确认集单次焚毁隔离、合并后公理复验与依赖图 **`impact-check`**；
+   - **科学价值与证明难度解耦 + 按模型分桶 RSI 账本**：防止因“高阶机制难证”而退化为只挑简单有理分式的路灯效应；多机制存活时强制验证 `CrucialExperiment` 后才允许入库。
+2. **Stage -1 实验物理与生命科学双栖「课题探索罗盘 (`Compass`)」**：
+   - 联查 **PubMed / EuropePMC / bioRxiv / arXiv / OpenAlex** 真实文献断层，沿 4 类高产断层算子（判决性正交扰动消歧、反常角落抢救、均值简并·涨落/动态破缺、跨体系无量纲坍缩）挖掘候选课题；
+   - 内置 **生命科学比率荧光/Fold-Change 仪器增益 $\alpha_{\mathrm{gain}}$ 抵消 SymPy 证明**、实验室可用仪器约束拦截与 $(q_{\max}, x_{1/2})$ 联合校准误差下的 **$3\sigma$ 重复次数信噪比预算门禁**；
+   - 输出「🏔️ 领域圣杯 + 三阶 MVP 降维阶梯 / 🎯 旗舰推荐课题 / ⚡ 快速突破口」，一键将竞争引文封存入 `.vault/` 实现**「开眼选题、闭眼解题」**。
+3. **零跳步中英双语三层可展开演算讲义与 100% 离线 W3C MathML 矢量公式引擎**：
+   - SymPy 零 Token 完成五步标准 LaTeX 符号推导 + Lean 4 黑箱战术逐行反编译为「主干变形 · 可展开草稿纸 · 动机/定义域护栏/物理图像」，内置离线 `katex.min.js` 原生输出 W3C `<math>` 矢量公式排版。
+4. **`SciDiscovery for Mac` 原生桌面客户端与 macOS 钥匙串 12 通道 Token 路由器**：
+   - Claude Desktop 沉浸式无边框森林翡翠绿界面，支持 macOS 状态栏 Token 计数、文件拖拽导入、实时版本热重载徽标（`刷新版本 ↻`）、**本机已登录 `agy` Gemini 4 / Claude 5.5 免 API Key 直通** 及 macOS 系统钥匙串硬件加密保存外部 API Key。
+5. **第五大已入库无 `sorry` 旗舰理论模块 `OpenQuantumGeneralPhenomenonTheory.lean`（1,486 行 · 73 条定理/引理）**：
+   - 形式化统一开放量子系统非平衡稳态相干度、量子芝诺翻转、GKSL/Lindblad 密度矩阵正定性与 $T_2 < T_1$ 退相干不等式、迹距离收缩与赝模非马尔可夫回流、以及量子细致平衡与 Spohn 不可逆熵产生非负定理（$\sigma \ge 0$）。
 
 ---
 
@@ -177,21 +155,30 @@ $PY engine/scientific_lean_harness.py --verify-library
 
 ```text
 lean4-scientific-discovery-dsh/
-├── dsh-preset-lean4-discovery/     # DSH Agent Preset bundle (@local/dsh-lean4-scientific-discovery v2.5.0)
-│   ├── persona.md                  # Team Lead charter (v2.5.0-physics · Gemini Lead + Astra Prover)
+├── client/                         # SciDiscovery for Mac native desktop & Web client (v2.6.0)
+│   ├── server.py                   # Chunked-SSE backend bridging 0-token TCB gates & LLM router
+│   ├── llm_router.py               # macOS Keychain-backed 12-provider heterogeneous Token Router
+│   ├── static/                     # Claude-Green UI + offline KaTeX-to-W3C-MathML formula engine
+│   └── macos/                      # Native Objective-C Cocoa + WKWebView app & .dmg builder
+├── docs/
+│   └── 使用说明书.md                 # Comprehensive Chinese user manual (workflows, CLI & shortcuts)
+├── dsh-preset-lean4-discovery/     # DSH Agent Preset bundle (@local/dsh-lean4-scientific-discovery v2.6.0)
+│   ├── persona.md                  # Team Lead charter (v2.6.0-dual-gear · Gemini Lead + Astra Prover)
 │   ├── build.py                    # Compiles dynamic-{{REPO_ROOT}} cordis.patch.yml for DSH 0.3.0+
-│   ├── cordis.patch.yml            # DSH Cordis overlay (Agent Teams defaultEnabled + 15m sandbox)
-│   └── docs/                       # Preset detail page & SVG architecture diagram
+│   └── cordis.patch.yml            # DSH Cordis overlay (Agent Teams defaultEnabled + 15m sandbox)
 ├── engine/                         # Deterministic Python/SymPy/Lake gatekeepers & Harness² RSI
-│   ├── discovery_cli.py            # 21-command stateless CLI driver for Agent Teams (v2.5.0-physics)
+│   ├── discovery_cli.py            # 28-command stateless CLI driver for Agent Teams & scripts
+│   ├── dual_gear_policy.py         # [TCB] Dual-Gear (explore/strict-release), ProofReceipt & 4-axis Claim gate
+│   ├── research_problem_compass.py # [TCB] Stage -1 Experimental Physics & Life-Sciences Problem Compass
+│   ├── derivation_pedagogy_compiler.py # [TCB] Zero-skip bilingual expandable derivation & Lean 4 decompiler
+│   ├── experimental_data_curator.py # [TCB] Stage 0.0 pre-seed messy data curator & H/O window extractor
 │   ├── physics_epistemic_engine.py # [TCB] Symmetry/Onsager, BIC/Fisher, IsLocalMin, anomalies & crucial experiments
-│   ├── hybrid_spec_enhancer.py     # Tri-mode Stage 1.5 enhancer (Fast + Variational IsLocalMin + Expressive)
 │   ├── lean4_spec_compiler.py      # [TCB] 0-token SymPy-to-Lean 4 specification compiler
-│   ├── lean4_proof_gatekeeper.py   # [TCB] 4-gate SHA-256, 14-rule lexer & #print axioms auditor
-│   ├── phenomenon_atlas_unifier.py # [TCB] Streaming Phenomenon Atlas, Buckingham-Pi, anomalies & hybrid MDL judge
+│   ├── lean4_proof_gatekeeper.py   # [TCB] 4-gate SHA-256, 14-rule lexer & multi-line #print axioms auditor
+│   ├── phenomenon_atlas_unifier.py # [TCB] Streaming Phenomenon Atlas, Buckingham-Pi & hybrid MDL judge
 │   ├── literature_boundary_firewall.py # [TCB] 6-gate <= 8KB double-blind firewall
-│   ├── triage_gatekeeper.py        # [TCB] 7D SI + symmetry + likelihood precheck & Pareto decision gate
-│   ├── harness2_rsi_manager.py     # Bounded Harness² RSI manager with 9-file SHA-256 TCB tripwire
+│   ├── triage_gatekeeper.py        # [TCB] 7D SI + symmetry + likelihood precheck & anti-streetlight decision gate
+│   ├── harness2_rsi_manager.py     # Tiered Harness² RSI manager with 13-file SHA-256 TCB tripwire
 │   ├── scientific_lean_harness.py  # Diagnostic parser & atomic SciDiscovery library committer
 │   └── rsi_harness_tree/           # Bounded c3/c5/c6/c7 self-improving memory & helper scripts
 ├── examples/
@@ -199,12 +186,12 @@ lean4-scientific-discovery-dsh/
 │   └── categorified_hall_effect/   # End-to-end frontier + Expressive-Track mathematical physics showcase
 ├── lean_workspace/                 # Persistent `SciDiscovery` Lean 4 + Mathlib4 theory library
 │   └── SciDiscovery/
-│       ├── Theories/               # 4 verified modules (Isotherm, ArrheniusFlow, CategoricalHall, MultimodalCoherence)
-│       └── Regression/Suite.lean   # Immutable type-signature regression locks (9,053 Lake build jobs)
-└── scripts/
-    ├── setup.sh                    # One-command portable installer
-    ├── bootstrap_astra_headless.sh # Isolated headless GPT-6.2-Astra profile bootstrapper
-    └── dsh_astra_worker.sh         # Air-gapped headless Prover/Critic fallback runner
+│       ├── Theories/               # 5 verified modules (OpenQuantum, MultimodalCoherence, CategoricalHall, Arrhenius, Isotherm)
+│       └── Regression/Suite.lean   # Immutable type-signature regression locks
+├── scripts/                        # One-command installer & headless Astra prover runner
+├── start_client.command            # Double-click launcher for local Web client (127.0.0.1:8788)
+└── tests/
+    └── test_dual_gear_upgrade.py   # End-to-end acceptance suite for Dual-Gear, TCB, ProofReceipt & Claim gates
 ```
 
 ## License

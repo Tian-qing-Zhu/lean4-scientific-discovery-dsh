@@ -477,16 +477,35 @@ def evaluate_quantitative_likelihood_and_fisher(
 ) -> Dict[str, Any]:
     """Fits `solved_observable` to `(x_i, y_i +/- sigma_y)` and audits BIC, Laplace ln Z & Fisher identifiability."""
     pts: List[Tuple[float, float, float]] = []
+    n_measured_sigma = 0
+    n_imputed_sigma = 0
     for row in dataset:
         xv = float(row["x_value"])
         yv = float(row["y_value"])
         sv_raw = row.get("sigma_y")
-        sv = float(sv_raw) if sv_raw is not None and float(sv_raw) > 0 else max(1e-3, 0.03 * max(1.0, abs(yv)))
+        if sv_raw is not None and float(sv_raw) > 0:
+            sv = float(sv_raw)
+            n_measured_sigma += 1
+        else:
+            sv = max(1e-3, 0.03 * max(1.0, abs(yv)))
+            n_imputed_sigma += 1
         pts.append((xv, yv, sv))
 
     n_pts = len(pts)
     if n_pts == 0:
-        return {"evaluated": False}
+        return {
+            "evaluated": False,
+            "empirical_status": "not_evaluated",
+            "sigma_origin": "none",
+            "stop_reason": "no_observations",
+        }
+
+    if n_imputed_sigma == 0:
+        sigma_origin = "measured"
+    elif n_measured_sigma == 0:
+        sigma_origin = "imputed_3pct_floor"
+    else:
+        sigma_origin = "mixed_measured_and_imputed"
 
     # Only keep parameters actually appearing in `solved_observable`
     free_names = {s.name for s in solved_observable.free_symbols}
@@ -544,6 +563,9 @@ def evaluate_quantitative_likelihood_and_fisher(
     best_u: Optional[List[float]] = None
     best_chi2 = float("inf")
     best_jac: List[List[float]] = []
+    best_stop_reason = "eval_failed"
+    best_iters = 0
+    best_grad_inf = float("inf")
 
     for seed in seeds:
         u = seed[:]
@@ -552,9 +574,13 @@ def evaluate_quantitative_likelihood_and_fisher(
             continue
         res, jac, chi2 = init_pack
         lam = 1e-2
+        seed_stop = "zero_parameter_exact" if k_params == 0 else "max_iter_exhausted"
+        steps_used = 0
+        grad_inf = 0.0
         for _step in range(45):
             if k_params == 0:
                 break
+            steps_used = _step + 1
             jtj = [[0.0] * k_params for _ in range(k_params)]
             jtr = [0.0] * k_params
             for i in range(n_pts):
@@ -570,6 +596,7 @@ def evaluate_quantitative_likelihood_and_fisher(
 
             grad_inf = max(abs(g) for g in jtr) if jtr else 0.0
             if grad_inf < 1e-9:
+                seed_stop = "gradient_converged"
                 break
 
             damped = [row[:] for row in jtj]
@@ -587,23 +614,34 @@ def evaluate_quantitative_likelihood_and_fisher(
                 res, jac, chi2 = cand_pack
                 lam = max(1e-7, lam * 0.3)
                 if max(abs(d) for d in delta) < 1e-7:
+                    seed_stop = "step_converged"
                     break
             else:
                 lam = min(1e8, lam * 5.0)
+                if lam >= 1e8 and grad_inf < 1e-4:
+                    seed_stop = "damped_local_stationary"
+                    break
 
         if chi2 < best_chi2:
             best_chi2 = chi2
             best_u = u[:]
             best_jac = jac
+            best_stop_reason = seed_stop
+            best_iters = steps_used
+            best_grad_inf = grad_inf
 
     if best_u is None or not math.isfinite(best_chi2):
         return {
             "evaluated": True,
             "points_evaluated": n_pts,
             "num_parameters": k_params,
+            "sigma_origin": sigma_origin,
+            "stop_reason": "eval_failed",
+            "iterations_used": 0,
             "fit_converged": False,
             "identifiable": False,
             "quantitatively_consistent": False,
+            "empirical_status": "solver_not_converged",
             "reason": "Model failed numerical evaluation across positive parameter domain.",
         }
 
@@ -651,11 +689,64 @@ def evaluate_quantitative_likelihood_and_fisher(
         identifiable = False
         cond_num = 1e16
 
-    quant_ok = (chi2_dof <= max_acceptable_chi2_dof) and identifiable
+    hit_boundary = any(abs(val) >= 29.999 for val in best_u)
+    if hit_boundary and best_grad_inf > 1e-3:
+        best_stop_reason = "boundary_clipped"
 
+    # True convergence check (`P0-06`): finite loss alone does NOT imply convergence if iterations maxed out far from stationary!
+    fit_converged = best_stop_reason in (
+        "gradient_converged",
+        "step_converged",
+        "zero_parameter_exact",
+        "damped_local_stationary",
+    ) or (best_stop_reason == "max_iter_exhausted" and best_grad_inf < 1e-3 and not hit_boundary)
+
+    # Sensitivity analysis when sigma_y was imputed (`P0-06-1`)
+    imputation_sensitivity: Optional[Dict[str, Any]] = None
+    if n_imputed_sigma > 0:
+        thetas_mle = [transforms[j][0](best_u[j]) for j in range(k_params)]
+        sens_chi2_dof: Dict[str, float] = {}
+        for tag, rel_floor in (("floor_1.5pct", 0.015), ("floor_3.0pct", 0.03), ("floor_6.0pct", 0.06)):
+            c_acc = 0.0
+            for row in dataset:
+                xv = float(row["x_value"])
+                yv = float(row["y_value"])
+                sv_r = row.get("sigma_y")
+                sv_eff = float(sv_r) if (sv_r is not None and float(sv_r) > 0) else max(1e-3, rel_floor * max(1.0, abs(yv)))
+                pred_v = float(f_eval(xv, *thetas_mle))
+                c_acc += ((pred_v - yv) / sv_eff) ** 2
+            sens_chi2_dof[tag] = round(c_acc / float(dof), 4)
+        imputation_sensitivity = {
+            "imputed_points": n_imputed_sigma,
+            "measured_points": n_measured_sigma,
+            "chi2_dof_across_error_floors": sens_chi2_dof,
+            "decision_stable_at_1_5pct_to_6pct": (
+                (sens_chi2_dof["floor_1.5pct"] <= max_acceptable_chi2_dof)
+                == (sens_chi2_dof["floor_6.0pct"] <= max_acceptable_chi2_dof)
+            ),
+        }
+
+    quant_ok = fit_converged and (chi2_dof <= max_acceptable_chi2_dof) and identifiable
+    if not fit_converged:
+        emp_status = "solver_not_converged"
+    elif not identifiable:
+        emp_status = "unidentifiable_parameters"
+    elif chi2_dof <= max_acceptable_chi2_dof:
+        emp_status = "supported_backtest"
+    else:
+        emp_status = "falsified_by_data"
+
+    xs_only = [p[0] for p in pts]
     return {
         "evaluated": True,
-        "fit_converged": True,
+        "fit_converged": fit_converged,
+        "stop_reason": best_stop_reason,
+        "iterations_used": best_iters,
+        "hit_parameter_boundary": hit_boundary,
+        "sigma_origin": sigma_origin,
+        "imputation_sensitivity": imputation_sensitivity,
+        "empirical_status": emp_status,
+        "fitted_x_domain": [min(xs_only), max(xs_only)],
         "points_evaluated": n_pts,
         "num_parameters": k_params,
         "unused_declared_parameters": unused_fixed,
@@ -1113,6 +1204,47 @@ def _compute_scale_calibrated_ratio(
     return q_max, pos_sol, r_lam
 
 
+def _estimate_calibrated_ratio_variance(
+    curve_expr: sp.Expr,
+    ctrl_sym: sp.Symbol,
+    q_max_expr: sp.Expr,
+    x_half_expr: sp.Expr,
+    lam: sp.Rational,
+    *,
+    rel_obs_noise: float,
+    plateau_cal_rel_err: float,
+    half_cal_rel_err: float,
+    n_replicates: int,
+) -> Optional[float]:
+    """Propagates correlated Step-1 plateau (`q_max`) & Step-2 half-point (`x_half`) calibration errors (`P2-01`)."""
+    xi = sp.Symbol("__xi_norm", positive=True, real=True)
+    master_g = sp.simplify(curve_expr.subs({ctrl_sym: xi * x_half_expr}) / q_max_expr)
+    if master_g.free_symbols - {xi}:
+        return None
+    dg_dxi = sp.diff(master_g, xi)
+    try:
+        g_lam = float(sp.N(master_g.subs({xi: lam}), 20))
+        gp_1 = float(sp.N(dg_dxi.subs({xi: sp.Integer(1)}), 20))
+        gp_lam = float(sp.N(dg_dxi.subs({xi: lam}), 20))
+    except Exception:
+        return None
+    if not (math.isfinite(g_lam) and math.isfinite(gp_1) and math.isfinite(gp_lam)) or abs(gp_1) < 1e-12:
+        return None
+
+    n_rep = max(1, int(n_replicates))
+    lam_f = float(lam)
+    # Correlated Jacobian wrt plateau relative error (shifts BOTH x_half calibration and final denominator!)
+    sens_plat = (lam_f * gp_lam) / (2.0 * gp_1) - g_lam
+    # Jacobian wrt x_half relative calibration error
+    sens_xhalf = lam_f * gp_lam
+    var_single = (
+        (sens_plat * plateau_cal_rel_err) ** 2
+        + (sens_xhalf * half_cal_rel_err) ** 2
+        + (max(0.1, g_lam) * rel_obs_noise) ** 2
+    )
+    return var_single / float(n_rep)
+
+
 def discover_and_compile_crucial_experiment(
     proposal_a: Dict[str, Any],
     proposal_b: Dict[str, Any],
@@ -1120,8 +1252,24 @@ def discover_and_compile_crucial_experiment(
     obs_name: str,
     out_dir: Optional[Path] = None,
     lean_project_root: Optional[Path] = None,
+    *,
+    symbolic_only: bool = False,
+    reachable_lambda_range: Optional[Tuple[float, float]] = None,
+    forbidden_lambdas: Optional[Sequence[float]] = None,
+    relative_obs_noise: float = 0.0,
+    plateau_calibration_rel_error: float = 0.0,
+    half_point_calibration_rel_error: float = 0.0,
+    n_replicates: int = 1,
+    cost_per_unit_lambda: float = 0.0,
+    max_measurement_cost: Optional[float] = None,
+    min_feasible_snr_sigma: float = 2.0,
 ) -> Dict[str, Any]:
-    """Finds an optimal scale-invariant Crucial-Experiment probe separating `M_A` vs `M_B` & compiles Lean 4 proof."""
+    """Finds an optimal scale-invariant Crucial-Experiment probe separating `M_A` vs `M_B` & compiles Lean 4 proof.
+
+    Supports both the deterministic 5-point noiseless baseline (`P2-01-a`) and realistic laboratory
+    experiment design (`P2-01-b`) accounting for correlated `(q_max, x_half)` calibration error propagation,
+    instrument reachable window, forbidden probe multipliers, and measurement budget.
+    """
     id_a = proposal_a.get("proposal_id") or proposal_a.get("formulation_id") or "MechanismA"
     id_b = proposal_b.get("proposal_id") or proposal_b.get("formulation_id") or "MechanismB"
 
@@ -1130,15 +1278,41 @@ def discover_and_compile_crucial_experiment(
     ctrl_a = sym_a[indep_name]
     ctrl_b = sym_b[indep_name]
 
-    candidate_multipliers = [
+    has_lab_constraints = (
+        reachable_lambda_range is not None
+        or bool(forbidden_lambdas)
+        or relative_obs_noise > 0.0
+        or plateau_calibration_rel_error > 0.0
+        or half_point_calibration_rel_error > 0.0
+        or max_measurement_cost is not None
+    )
+
+    baseline_five = [
         sp.Rational(2, 1),
         sp.Rational(1, 2),
         sp.Rational(3, 1),
         sp.Rational(1, 4),
         sp.Rational(4, 1),
     ]
+    refined_grid = [
+        sp.Rational(1, 5),
+        sp.Rational(1, 4),
+        sp.Rational(1, 3),
+        sp.Rational(1, 2),
+        sp.Rational(2, 3),
+        sp.Rational(3, 2),
+        sp.Rational(2, 1),
+        sp.Rational(5, 2),
+        sp.Rational(3, 1),
+        sp.Rational(7, 2),
+        sp.Rational(4, 1),
+        sp.Rational(5, 1),
+    ]
+    candidate_multipliers = refined_grid if has_lab_constraints else baseline_five
+    forb_floats = [float(x) for x in (forbidden_lambdas or [])]
 
-    best_choice: Optional[Dict[str, Any]] = None
+    all_symbolic_choices: List[Dict[str, Any]] = []
+    feasible_choices: List[Dict[str, Any]] = []
 
     for lam in candidate_multipliers:
         res_a = _compute_scale_calibrated_ratio(curve_a, ctrl_a, params_a, sym_a, lam)
@@ -1158,28 +1332,87 @@ def discover_and_compile_crucial_experiment(
         if gap < 1e-6:
             continue
 
-        if best_choice is None or gap > best_choice["separation_gap"]:
-            best_choice = {
-                "lambda": lam,
-                "qmax_a": qmax_a,
-                "xhalf_a": xhalf_a,
-                "r_a": r_a,
-                "val_a": val_a,
-                "qmax_b": qmax_b,
-                "xhalf_b": xhalf_b,
-                "r_b": r_b,
-                "val_b": val_b,
-                "separation_gap": gap,
-            }
+        lam_f = float(lam)
+        in_range = True
+        if reachable_lambda_range is not None:
+            in_range = (reachable_lambda_range[0] <= lam_f <= reachable_lambda_range[1])
+        is_forbidden = any(abs(lam_f - fb) < 1e-6 for fb in forb_floats)
+        est_cost = round(1.0 + cost_per_unit_lambda * lam_f, 4)
+        within_cost = (max_measurement_cost is None) or (est_cost <= max_measurement_cost)
 
-    if best_choice is None:
+        var_a = _estimate_calibrated_ratio_variance(
+            curve_a,
+            ctrl_a,
+            qmax_a,
+            xhalf_a,
+            lam,
+            rel_obs_noise=relative_obs_noise,
+            plateau_cal_rel_err=plateau_calibration_rel_error,
+            half_cal_rel_err=half_point_calibration_rel_error,
+            n_replicates=n_replicates,
+        )
+        var_b = _estimate_calibrated_ratio_variance(
+            curve_b,
+            ctrl_b,
+            qmax_b,
+            xhalf_b,
+            lam,
+            rel_obs_noise=relative_obs_noise,
+            plateau_cal_rel_err=plateau_calibration_rel_error,
+            half_cal_rel_err=half_point_calibration_rel_error,
+            n_replicates=n_replicates,
+        )
+        joint_sigma = math.sqrt(max(0.0, (var_a or 0.0) + (var_b or 0.0)))
+        eff_snr = (gap / joint_sigma) if joint_sigma > 1e-12 else float("inf")
+        snr_ok = eff_snr >= min_feasible_snr_sigma
+
+        entry = {
+            "lambda": lam,
+            "qmax_a": qmax_a,
+            "xhalf_a": xhalf_a,
+            "r_a": r_a,
+            "val_a": val_a,
+            "qmax_b": qmax_b,
+            "xhalf_b": xhalf_b,
+            "r_b": r_b,
+            "val_b": val_b,
+            "separation_gap": gap,
+            "joint_calibrated_sigma": round(joint_sigma, 6),
+            "effective_snr_sigma": round(eff_snr, 3) if math.isfinite(eff_snr) else None,
+            "estimated_cost": est_cost,
+            "reachable_and_allowed": in_range and (not is_forbidden) and within_cost,
+            "snr_feasible": snr_ok,
+        }
+        all_symbolic_choices.append(entry)
+        if entry["reachable_and_allowed"] and entry["snr_feasible"]:
+            feasible_choices.append(entry)
+
+    if not all_symbolic_choices:
         return {
             "separated": False,
+            "symbolic_separation": False,
+            "lean_kernel_verified": False,
+            "measurement_feasible": False,
+            "searched_multipliers": [str(m) for m in candidate_multipliers],
             "reason": (
-                f"Rival mechanisms '{id_a}' and '{id_b}' produce identical scale-normalized saturation curves "
-                f"(or lack finite positive plateaus); higher-order multi-axis probe required."
+                f"No parameter-free separation point found within searched multipliers {[str(m) for m in candidate_multipliers]} "
+                f"for '{id_a}' vs '{id_b}' (not a proof of theoretical equivalence; consider a second observable or dynamic/noise probe)."
             ),
         }
+
+    measurement_feasible = len(feasible_choices) > 0
+    if feasible_choices:
+        if (relative_obs_noise + plateau_calibration_rel_error + half_point_calibration_rel_error) > 0.0:
+            # Prefer highest calibration-propagated SNR per unit cost (`P2-01-2`)
+            best_choice = max(
+                feasible_choices,
+                key=lambda c: ((c["effective_snr_sigma"] or 1e9) / max(1.0, c["estimated_cost"]), c["separation_gap"]),
+            )
+        else:
+            best_choice = max(feasible_choices, key=lambda c: c["separation_gap"])
+    else:
+        # Preserve formal mathematical separation conclusion separately even when current lab noise/range is insufficient (`P2-01-b`)!
+        best_choice = max(all_symbolic_choices, key=lambda c: c["separation_gap"])
 
     lam = best_choice["lambda"]
     val_a, val_b = best_choice["val_a"], best_choice["val_b"]
@@ -1344,6 +1577,7 @@ end CrucialExperiment
     kernel_verified = False
     kernel_axioms: List[str] = []
     kernel_log = ""
+    kernel_failure_reason: Optional[str] = None
 
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -1351,25 +1585,68 @@ end CrucialExperiment
         lean_file.write_text(lean_code, encoding="utf-8")
         written_path = str(lean_file)
 
-        if lean_project_root is not None and (lean_project_root / "lakefile.toml").exists():
+        if symbolic_only:
+            kernel_failure_reason = "SYMBOLIC_ONLY_MODE_LEAN_SKIPPED"
+        elif lean_project_root is not None and (
+            (lean_project_root / "lakefile.toml").exists() or (lean_project_root / "lakefile.lean").exists()
+        ):
+            import os
             import subprocess
 
+            elan_bin = Path.home() / ".elan" / "bin"
+            base_path = os.environ.get("PATH", "")
+            run_env = {
+                **os.environ,
+                "PATH": f"{elan_bin}:{base_path}" if elan_bin.exists() and str(elan_bin) not in base_path else base_path,
+            }
             proc = subprocess.run(
                 ["lake", "env", "lean", str(lean_file)],
                 cwd=str(lean_project_root),
+                env=run_env,
                 capture_output=True,
                 text=True,
                 timeout=180,
             )
             kernel_log = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
-            if proc.returncode == 0 and "sorryAx" not in kernel_log:
-                ax_map = pg.parse_print_axioms_output(kernel_log)
-                kernel_axioms = sorted(ax_map.get("CrucialExperiment.crucial_experiment_disjoint", set()))
-                if set(kernel_axioms).issubset(pg.STANDARD_LEAN_AXIOMS):
-                    kernel_verified = True
+            if proc.returncode != 0:
+                kernel_failure_reason = f"LEAN_EXIT_CODE_{proc.returncode}"
+            elif "sorryAx" in kernel_log:
+                kernel_failure_reason = "SORRY_AX_DETECTED"
+            else:
+                ax_map, ax_errs = pg.parse_print_axioms_strict(kernel_log)
+                target_decl = "CrucialExperiment.crucial_experiment_disjoint"
+                if ax_errs:
+                    kernel_failure_reason = f"AXIOM_PARSE_ERROR: {ax_errs[0]}"
+                elif target_decl not in ax_map:
+                    # `P0-01`: NEVER default a missing `#print axioms` target to an empty set!
+                    kernel_failure_reason = f"MISSING_PRINT_AXIOMS_FOR_{target_decl}"
+                else:
+                    kernel_axioms = sorted(ax_map[target_decl])
+                    if set(kernel_axioms).issubset(pg.STANDARD_LEAN_AXIOMS) and not (
+                        set(kernel_axioms) & pg.FORBIDDEN_KERNEL_AXIOMS
+                    ):
+                        kernel_verified = True
+                    else:
+                        kernel_failure_reason = f"DISALLOWED_AXIOMS: {kernel_axioms}"
+        else:
+            kernel_failure_reason = "LEAN_PROJECT_ROOT_NOT_AVAILABLE"
+
+    feasibility_advice: Optional[str] = None
+    if not measurement_feasible:
+        feasibility_advice = (
+            "Formal mathematical separation holds, but joint calibration/measurement noise or instrument range "
+            "prevents >= 2-sigma discrimination under current settings. Increase replicate count N_rep, improve "
+            "q_max/x_half calibration precision, or measure an orthogonal second observable (e.g., Fano noise / relaxation rate)."
+        )
 
     return {
         "separated": True,
+        "symbolic_separation": True,
+        "lean_kernel_verified": kernel_verified,
+        "kernel_failure_reason": kernel_failure_reason,
+        "measurement_feasible": measurement_feasible,
+        "feasibility_advice": feasibility_advice,
+        "searched_multipliers": [str(m) for m in candidate_multipliers],
         "mechanism_a_id": id_a,
         "mechanism_b_id": id_b,
         "probe_protocol": {
@@ -1384,10 +1661,12 @@ end CrucialExperiment
         "prediction_b_float": round(val_b, 6),
         "decision_threshold_rational": f"{mid_frac.numerator}/{mid_frac.denominator}",
         "separation_gap": round(gap, 6),
+        "joint_calibrated_sigma": best_choice["joint_calibrated_sigma"],
+        "effective_snr_sigma": best_choice["effective_snr_sigma"],
+        "estimated_measurement_cost": best_choice["estimated_cost"],
         "required_relative_precision_2sigma": max_rel_sigma_2sigma,
         "required_relative_precision_5sigma": max_rel_sigma_5sigma,
         "lean_file": written_path,
-        "lean_kernel_verified": kernel_verified,
         "lean_axioms": kernel_axioms,
         "lean_compiler_output": kernel_log[:800],
         "lean_source": lean_code if out_dir is None else None,

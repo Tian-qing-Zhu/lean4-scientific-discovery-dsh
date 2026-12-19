@@ -45,8 +45,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: lean4-discovery
-        name: Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)
-        description: v2.5.0-physics 物理认识论升级：P/T/Onsager 对称性门禁 + 误差棒 BIC/Fisher 可辨识性 + IsLocalMin 变分相变 + 隐藏变量反常触发 + 判决性实验 Lean 4 分离定理
+        name: Lean 4 科学发现与自进化理论引擎 (v2.6.0 · Gemini 主控 + Astra 证明)
+        description: v2.6.0 快慢双挡（Explore 敏捷探索 / Strict-Release 发刊审计）双栖升级：13 项 SHA-256 TCB 铁壁、Stage -1 实验物理与生命科学寻题罗盘、ProofReceipt 入库字节绑定、4 轴 Claim 防夸大审计、判决性实验 Lean 4 分离定理与双语零跳步演算讲义
         order: 25
         plugins:
           - id: persona

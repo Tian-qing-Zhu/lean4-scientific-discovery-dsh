@@ -1,24 +1,274 @@
 {
   "lemmas": [
     {
-      "module": "SciDiscovery.Theories.TwoStateBlockingIsotherm.CandidateSubmission",
-      "name": "denom_pos",
-      "signature": "(m : CandidateMechanism) {x : \u211d} (hx : (0 : \u211d) \u2264 x) : (0 : \u211d) < m.r_in * x + m.r_out",
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "sqrt_cast_mul_self",
+      "signature": "{x : \u211d} (hx : 0 \u2264 x) : (Real.sqrt x : \u2102) * Real.sqrt x = (x : \u2102)",
       "motif_tokens": [
-        "r_in",
-        "r_out"
+        "sqrt",
+        "sqrt"
       ]
     },
     {
-      "module": "SciDiscovery.Theories.UnifiedKineticArrheniusFlow.CandidateSubmission",
-      "name": "k_des_pos",
-      "signature": "(m : CandidateMechanism) (T_inv : \u211d) : (0 : \u211d) < k_des m T_inv := mul_pos m.h_k_d0 (Real.exp_pos _) lemma denom_pos (m : CandidateMechanism) {P : \u211d} (hP : (0 : \u211d) \u2264 P) (T_inv : \u211d) ",
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "kraus_channel",
+      "signature": ": KrausOperatorSumAndAmplitudeDamping",
       "motif_tokens": [
-        "T_inv",
-        "k_des",
-        "T_inv",
-        "mul_pos",
-        "h_k_d"
+        "KrausOperatorSumAndAmplitudeDamping"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "dissipator_trace",
+      "signature": "(L \u03c1 : Op2) : (gkslDissipator L \u03c1).tr = 0",
+      "motif_tokens": [
+        "gkslDissipator"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "dissipator_hermitian",
+      "signature": "(L \u03c1 : Op2) (h\u03c1 : \u03c1.IsHermitian) : (gkslDissipator L \u03c1).IsHermitian",
+      "motif_tokens": [
+        "IsHermitian",
+        "gkslDissipator",
+        "IsHermitian"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "adj_comm",
+      "signature": "(L \u03c1 : Op2) (hL : L.IsHermitian) (h\u03c1 : \u03c1.IsHermitian) : (comm L \u03c1).adj = comm \u03c1 L",
+      "motif_tokens": [
+        "IsHermitian",
+        "IsHermitian",
+        "comm",
+        "comm"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "hs_trace_identity",
+      "signature": "(A : Op2) : (A.adj.mul A).tr = (A.hsNormSq : \u2102)",
+      "motif_tokens": [
+        "hsNormSq"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "hs_positive_iff",
+      "signature": "(A : Op2) : 0 < A.hsNormSq \u2194 A \u2260 Op2.zero",
+      "motif_tokens": [
+        "hsNormSq",
+        "zero"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "purity_balance",
+      "signature": "(L \u03c1 : Op2) (hL : L.IsHermitian) (h\u03c1 : \u03c1.IsHermitian) : 2 * (\u03c1.mul (gkslDissipator L \u03c1)).tr.re = -(comm L \u03c1).hsNormSq",
+      "motif_tokens": [
+        "IsHermitian",
+        "IsHermitian",
+        "gkslDissipator",
+        "comm",
+        "hsNormSq"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "gksl_purity",
+      "signature": ": GKSLGeneratorAndPurityDecay",
+      "motif_tokens": [
+        "GKSLGeneratorAndPurityDecay"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "damped_radical_sq",
+      "signature": "{\u03a9 \u03b3 : \u211d} (h\u03a9 : 0 < \u03a9) (h\u03b3 : 2 * \u03a9 \u2264 \u03b3) : Real.sqrt (\u03b3 ^ 2 - 4 * \u03a9 ^ 2) ^ 2 = \u03b3 ^ 2 - 4 * \u03a9 ^ 2",
+      "motif_tokens": [
+        "sqrt"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "slow_rationalized",
+      "signature": "{\u03a9 : \u211d} (h\u03a9 : 0 < \u03a9) (\u03b3 : \u211d) (h\u03b3 : 2 * \u03a9 \u2264 \u03b3) : slowZenoRate \u03a9 \u03b3 = 2 * \u03a9 ^ 2 / (\u03b3 + Real.sqrt (\u03b3 ^ 2 - 4 * \u03a9 ^ 2))",
+      "motif_tokens": [
+        "slowZenoRate",
+        "sqrt"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "slow_limit",
+      "signature": "{\u03a9 : \u211d} (h\u03a9 : 0 < \u03a9) : Tendsto (slowZenoRate \u03a9) atTop (\ud835\udcdd 0)",
+      "motif_tokens": [
+        "Tendsto",
+        "slowZenoRate",
+        "atTop"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "spectral_zeno",
+      "signature": ": NonHermitianExceptionalPointAndZenoSpectrum",
+      "motif_tokens": [
+        "NonHermitianExceptionalPointAndZenoSpectrum"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "projective_zeno",
+      "signature": ": ProjectiveFrequentMeasurementZenoConvergence",
+      "motif_tokens": [
+        "ProjectiveFrequentMeasurementZenoConvergence"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "normalize_outcome",
+      "signature": "(A : Op2) (hA : A.IsPosSemidef) (ht : 0 < A.tr.re) : (Op2.smul (Complex.ofReal (1 / A.tr.re)) A).IsDensityState",
+      "motif_tokens": [
+        "IsPosSemidef",
+        "smul",
+        "Complex",
+        "ofReal",
+        "IsDensityState"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "measurement_duality",
+      "signature": "(\u03b5 : \u211d) (h\u03b5 : \u03b5 \u2208 Icc (0 : \u211d) 1) : krausCompleteness [M_plus \u03b5, M_minus \u03b5] = Op2.one \u2227 binaryOutcomeTVD (M_plus \u03b5) (M_minus \u03b5) groundState excitedState = \u03b5 \u2227 (\u2200 \u03c1 : Op2, (krausAppl",
+      "motif_tokens": [
+        "krausCompleteness",
+        "M_plus",
+        "M_minus",
+        "binaryOutcomeTVD",
+        "M_plus"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "quantum_instrument",
+      "signature": ": QuantumInstrumentInformationDisturbanceAndJumpReversal",
+      "motif_tokens": [
+        "QuantumInstrumentInformationDisturbanceAndJumpReversal"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "affine_phase_integral",
+      "signature": "(\u03b4 \u03b1 a b : \u211d) : (\u222b t in a..b, \u03b4 + \u03b1 * t) = (b - a) * \u03b4 + \u03b1 * ((b ^ 2 - a ^ 2) / 2)",
+      "motif_tokens": [
+        "affine_phase_integral"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "concurrence_factored",
+      "signature": "(\u03b1 \u03b2 : \u211d) (h\u03b2 : 0 < \u03b2) (p : \u211d) (hp : p \u2208 Icc (0 : \u211d) 1) : woottersConcurrence \u03b1 \u03b2 p = 2 * (1 - p) * \u03b2 * max 0 (\u03b1 - p * \u03b2)",
+      "motif_tokens": [
+        "woottersConcurrence"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "decoupling_concurrence",
+      "signature": ": DynamicalDecouplingAndMicroscopicConcurrenceESD",
+      "motif_tokens": [
+        "DynamicalDecouplingAndMicroscopicConcurrenceESD"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "bloch_distance_eq",
+      "signature": "(p\u2081 : \u211d) (c\u2081 : \u2102) (p\u2082 : \u211d) (c\u2082 : \u2102) : blochTraceDist p\u2081 c\u2081 p\u2082 c\u2082 = dist (WithLp.toLp 2 (p\u2081, c\u2081)) (WithLp.toLp 2 (p\u2082, c\u2082))",
+      "motif_tokens": [
+        "blochTraceDist",
+        "dist",
+        "WithLp",
+        "toLp",
+        "WithLp"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "bloch_contraction",
+      "signature": "(p\u2081 p\u2082 : \u211d) (c\u2081 c\u2082 : \u2102) (\u03b3 \u03b7 : \u211d) (h\u03b3 : \u03b3 \u2208 Icc (0 : \u211d) 1) (h\u03b7 : \u03b7 \u2208 Icc (0 : \u211d) 1) : blochTraceDist ((1 - \u03b3) * p\u2081) (Complex.ofReal (Real.sqrt ((1 - \u03b3) * (1 - \u03b7))) * c\u2081) ((1 - \u03b3) *",
+      "motif_tokens": [
+        "blochTraceDist",
+        "Complex",
+        "ofReal",
+        "sqrt"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "pseudomode_derivative",
+      "signature": "{g \u03ba \u03c9 : \u211d} (h\u03c9 : 0 < \u03c9) (hsq : \u03c9 ^ 2 = 16 * g ^ 2 - \u03ba ^ 2) (t : \u211d) : HasDerivAt (fun x => Real.exp (-\u03ba * x / 4) * (Real.cos (\u03c9 * x / 4) + (\u03ba / \u03c9) * Real.sin (\u03c9 * x / 4))) (-(4 * g",
+      "motif_tokens": [
+        "HasDerivAt"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "trace_distance_revival",
+      "signature": ": ExactTraceDistanceDivisibilityAndPseudomodeRevival",
+      "motif_tokens": [
+        "ExactTraceDistanceDivisibilityAndPseudomodeRevival"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "strict_entropy_term",
+      "signature": "{x y : \u211d} (hx : 0 < x) (hy : 0 < y) (hne : x \u2260 y) : x - y < x * Real.log (x / y)",
+      "motif_tokens": [
+        "strict_entropy_term"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "binary_gibbs",
+      "signature": "(p : \u211d) (hp : p \u2208 Ioo (0 : \u211d) 1) (q : \u211d) (hq : q \u2208 Ioo (0 : \u211d) 1) : 0 \u2264 binaryKLDivergence p q \u2227 (binaryKLDivergence p q = 0 \u2194 p = q)",
+      "motif_tokens": [
+        "binaryKLDivergence",
+        "binaryKLDivergence"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "log_odds",
+      "signature": "(p q : \u211d) (hp : p \u2208 Ioo (0 : \u211d) 1) (hq : q \u2208 Ioo (0 : \u211d) 1) : Real.log ((p * (1 - q)) / ((1 - p) * q)) = Real.log (p / q) - Real.log ((1 - p) / (1 - q))",
+      "motif_tokens": [
+        "log_odds"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "binary_kl_derivative",
+      "signature": "(p q : \u211d) (hp : p \u2208 Ioo (0 : \u211d) 1) (hq : q \u2208 Ioo (0 : \u211d) 1) : HasDerivAt (fun x => binaryKLDivergence x q) (Real.log ((p * (1 - q)) / ((1 - p) * q))) p",
+      "motif_tokens": [
+        "HasDerivAt",
+        "binaryKLDivergence"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "entropy_production_sign",
+      "signature": "(a p q : \u211d) (ha : 0 < a) (hp : p \u2208 Ioo (0 : \u211d) 1) (hq : q \u2208 Ioo (0 : \u211d) 1) : let \u03c3 := a * (p - q) * Real.log ((p * (1 - q)) / ((1 - p) * q)) 0 \u2264 \u03c3 \u2227 (0 < \u03c3 \u2194 p \u2260 q)",
+      "motif_tokens": [
+        "entropy_production_sign"
+      ]
+    },
+    {
+      "module": "SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory.CandidateSubmission",
+      "name": "detailed_balance_spohn",
+      "signature": ": QuantumDetailedBalanceAndSpohnEntropyProduction",
+      "motif_tokens": [
+        "QuantumDetailedBalanceAndSpohnEntropyProduction"
       ]
     }
   ]

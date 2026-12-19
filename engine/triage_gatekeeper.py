@@ -424,6 +424,7 @@ def run_decision_gate(
 
     ranked: List[Dict[str, Any]] = []
     surviving_audits: List[Tuple[float, Dict[str, Any]]] = []
+    blocked_mathlib_queue: List[Dict[str, Any]] = []
 
     for audit in critic_output["proposal_audits"]:
         pid = audit["proposal_id"]
@@ -431,43 +432,93 @@ def run_decision_gate(
         eff_lean = min(audit["lean4_tractability_score"], pre["import_tractability_cap"])
         sci = audit["scientific_validity_score"]
         ded = audit["deductive_soundness_score"]
+        # `P1-05`: Pure scientific merit is strictly decoupled from Lean 4 proof cost!
+        sci_evidence_score = round(0.55 * sci + 0.45 * ded, 2)
         comp = round(0.40 * sci + 0.35 * ded + 0.25 * eff_lean, 2)
 
-        reasons: List[str] = []
+        soundness_reasons: List[str] = []
         if not target_ok:
-            reasons.append(f"Target spec unfaithful: {target_note}")
+            soundness_reasons.append(f"Target spec unfaithful: {target_note}")
         if not pre["hard_precheck_passed"]:
-            reasons.append("Failed SymPy precheck: " + "; ".join(pre["errors"])[:110])
+            soundness_reasons.append("Failed SymPy precheck: " + "; ".join(pre["errors"])[:110])
         if not audit["dimensional_and_regime_consistent"]:
-            reasons.append("Critic flagged dimensional/regime inconsistency.")
+            soundness_reasons.append("Critic flagged dimensional/regime inconsistency.")
         if not audit["non_circular_and_non_vacuous"]:
-            reasons.append("Critic flagged circularity or vacuity.")
+            soundness_reasons.append("Critic flagged circularity or vacuity.")
         if pid in vetoed:
-            reasons.append("Explicitly vetoed by user.")
-        if audit["mathlib_gap_tier"] == "major_missing_theory_blocker":
+            soundness_reasons.append("Explicitly vetoed by user.")
+
+        mathlib_blocked_only = (
+            len(soundness_reasons) == 0
+            and audit["mathlib_gap_tier"] == "major_missing_theory_blocker"
+        )
+        reasons = list(soundness_reasons)
+        if mathlib_blocked_only:
+            reasons.append("Deferred to blocked_mathlib queue (scientifically sound; missing Mathlib theory).")
+            blocked_mathlib_queue.append(
+                {
+                    "proposal_id": pid,
+                    "scientific_evidence_score": sci_evidence_score,
+                    "mathlib_gap_tier": audit["mathlib_gap_tier"],
+                    "missing_lean_imports": list(pre.get("missing_lean_imports", [])),
+                    "note": "Scientifically sound hypothesis preserved; proof dispatch deferred pending helper lemmas.",
+                }
+            )
+        elif audit["mathlib_gap_tier"] == "major_missing_theory_blocker":
             reasons.append("Blocked by major missing Mathlib infrastructure.")
 
         disq = len(reasons) > 0
         disp = reasons[0][:200] if disq else (
-            f"Eligible (sci={sci}, ded={ded}, lean={eff_lean}, tier={audit['mathlib_gap_tier']})."
+            f"Eligible (sci_merit={sci_evidence_score}, lean={eff_lean}, tier={audit['mathlib_gap_tier']})."
         )
         ranked.append(
             {
                 "proposal_id": pid,
                 "disqualified": disq,
                 "composite_score": comp,
+                "scientific_evidence_score": sci_evidence_score,
+                "blocked_by_mathlib_only": mathlib_blocked_only,
+                "lean_proof_cost": {
+                    "effective_tractability": eff_lean,
+                    "mathlib_gap_tier": audit["mathlib_gap_tier"],
+                    "estimated_token_band": audit["estimated_lean_token_band"],
+                    "missing_lean_imports": list(pre.get("missing_lean_imports", [])),
+                },
                 "disposition_reason": disp,
                 "symmetry_ok": bool(pre.get("symmetry_ok", True)),
                 "quantitative_fit": pre.get("quantitative_fit"),
             }
         )
         if not disq:
-            enriched = {**audit, "effective_lean_score": eff_lean, "composite_score": comp}
+            enriched = {
+                **audit,
+                "effective_lean_score": eff_lean,
+                "scientific_evidence_score": sci_evidence_score,
+                "composite_score": comp,
+            }
             surviving_audits.append((comp, enriched))
 
-    ranked.sort(key=lambda r: (not r["disqualified"], r["composite_score"]), reverse=True)
+    ranked.sort(
+        key=lambda r: (
+            not r["disqualified"],
+            r["blocked_by_mathlib_only"],
+            r["scientific_evidence_score"],
+            r["composite_score"],
+        ),
+        reverse=True,
+    )
     surviving_audits.sort(key=lambda t: t[0], reverse=True)
     surv_by_id = {a["proposal_id"]: a for _, a in surviving_audits}
+    schedule_policy = {
+        "main_tractable_budget_share": 0.60,
+        "high_value_hard_budget_share": 0.25,
+        "counterexample_and_audit_share": 0.15,
+    }
+
+    def _finalize_gate(out: Dict[str, Any]) -> Dict[str, Any]:
+        out["blocked_mathlib_queue"] = blocked_mathlib_queue
+        out["schedule_policy"] = schedule_policy
+        return out
 
     def _build_handoff(win_id: str, win_audit: Dict[str, Any]) -> Dict[str, Any]:
         p = prop_by_id[win_id]
@@ -501,7 +552,7 @@ def run_decision_gate(
                 (r["disposition_reason"] for r in ranked if r["proposal_id"] == sel_id),
                 "Unknown proposal_id.",
             )
-            return {
+            return _finalize_gate({
                 "gate_action": "AWAIT_USER_DECISION",
                 "ranked_candidates": ranked,
                 "user_prompt_question": (
@@ -510,12 +561,12 @@ def run_decision_gate(
                 )[:420],
                 "revision_directive": None,
                 "lean4_handoff_contract": None,
-            }
+            })
         chosen = surv_by_id[sel_id]
         needs_postulate = chosen["mathlib_gap_tier"] == "requires_axiom_postulate_layer"
         needs_high_budget = chosen["estimated_lean_token_band"] != "low_under_100k"
         if needs_postulate and not user_feedback.get("allow_postulate_layer", False):
-            return {
+            return _finalize_gate({
                 "gate_action": "AWAIT_USER_DECISION",
                 "ranked_candidates": ranked,
                 "user_prompt_question": (
@@ -523,9 +574,9 @@ def run_decision_gate(
                 )[:420],
                 "revision_directive": None,
                 "lean4_handoff_contract": None,
-            }
+            })
         if needs_high_budget and not user_feedback.get("approve_high_token_budget", False):
-            return {
+            return _finalize_gate({
                 "gate_action": "AWAIT_USER_DECISION",
                 "ranked_candidates": ranked,
                 "user_prompt_question": (
@@ -534,14 +585,14 @@ def run_decision_gate(
                 )[:420],
                 "revision_directive": None,
                 "lean4_handoff_contract": None,
-            }
-        return {
+            })
+        return _finalize_gate({
             "gate_action": "PROMOTE_TO_LEAN4",
             "ranked_candidates": ranked,
             "user_prompt_question": None,
             "revision_directive": None,
             "lean4_handoff_contract": _build_handoff(sel_id, chosen),
-        }
+        })
 
     # Precedence 2: Zero surviving proposals -> Revise (Round 1) or Abort (Round 2)
     qualified = [
@@ -551,7 +602,7 @@ def run_decision_gate(
     if not qualified:
         if round_idx < 2:
             defect_notes = "; ".join(f"{r['proposal_id']}: {r['disposition_reason']}" for r in ranked[:5])
-            return {
+            return _finalize_gate({
                 "gate_action": "REVISE_SKETCHES",
                 "ranked_candidates": ranked,
                 "user_prompt_question": None,
@@ -559,14 +610,14 @@ def run_decision_gate(
                     f"Round 1 rejected all plans. Repair defects without repeating failed forms: {defect_notes}"
                 )[:500],
                 "lean4_handoff_contract": None,
-            }
-        return {
+            })
+        return _finalize_gate({
             "gate_action": "ABORT_BUDGET_GUARD",
             "ranked_candidates": ranked,
             "user_prompt_question": None,
             "revision_directive": None,
             "lean4_handoff_contract": None,
-        }
+        })
 
     top = qualified[0]
     # Precedence 3: Pareto conflict detection (Science leader vs Lean-tractability leader)
@@ -577,7 +628,7 @@ def run_decision_gate(
             rev_sci_gap = top["scientific_validity_score"] - rival["scientific_validity_score"]
             rev_lean_gap = rival["effective_lean_score"] - top["effective_lean_score"]
             if (sci_gap >= 2 and lean_gap >= 3) or (rev_sci_gap >= 2 and rev_lean_gap >= 3):
-                return {
+                return _finalize_gate({
                     "gate_action": "AWAIT_USER_DECISION",
                     "ranked_candidates": ranked,
                     "user_prompt_question": (
@@ -588,7 +639,7 @@ def run_decision_gate(
                     )[:420],
                     "revision_directive": None,
                     "lean4_handoff_contract": None,
-                }
+                })
 
     # Gate high-token or postulate-layer runs behind user approval if user_feedback wasn't supplied yet
     needs_confirm = (
@@ -596,7 +647,7 @@ def run_decision_gate(
         or top["estimated_lean_token_band"] != "low_under_100k"
     )
     if needs_confirm and user_feedback is None:
-        return {
+        return _finalize_gate({
             "gate_action": "AWAIT_USER_DECISION",
             "ranked_candidates": ranked,
             "user_prompt_question": (
@@ -605,15 +656,15 @@ def run_decision_gate(
             )[:420],
             "revision_directive": None,
             "lean4_handoff_contract": None,
-        }
+        })
 
-    return {
+    return _finalize_gate({
         "gate_action": "PROMOTE_TO_LEAN4",
         "ranked_candidates": ranked,
         "user_prompt_question": None,
         "revision_directive": None,
         "lean4_handoff_contract": _build_handoff(top["proposal_id"], top),
-    }
+    })
 
 
 def _run_self_test() -> None:

@@ -26,6 +26,7 @@ Wraps `lean4_spec_compiler.py` from the outside (keeping all 8 `IMMUTABLE_TCB_FI
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -249,10 +250,20 @@ def compile_single_phenomenon_hybrid(
     if eff_eq_mode in ("variational_minima", "bifurcation_manifold"):
         try:
             v_spec, v_stub = pee.compile_variational_landau_spec(proposal, frozen_target)
+            v_sha = hashlib.sha256(v_spec.encode("utf-8")).hexdigest()
             return {
                 "compiled": True,
                 "track": "deterministic_variational_v2_5_physics",
                 "equilibrium_mode": eff_eq_mode,
+                "obligation_sha256": v_sha,
+                "fidelity_manifest": {
+                    "fidelity_status": "full",
+                    "linked_regimes": 1,
+                    "required_regimes": 1,
+                    "linked_regime_ids": [proposal.get("proposal_id", "variational")],
+                    "pending_regimes": [],
+                    "requires_second_reviewer_signoff": False,
+                },
                 "locked_spec_lean": v_spec,
                 "candidate_stub_lean": v_stub,
             }
@@ -303,9 +314,31 @@ def compile_single_phenomenon_hybrid(
         if need_conv:
             spec_lean = _ensure_import(spec_lean, "Mathlib.Analysis.Convex.Function")
 
+        obl_summary = {
+            "kind": "single_phenomenon",
+            "proposal_id": proposal.get("proposal_id"),
+            "independent_variable": indep_name,
+            "observable_symbol": frozen_target["observable_symbol"],
+            "ctrl_bounds": ctrl_meta["domain_bounds"],
+            "boundary_regimes": frozen_target["boundary_regimes"],
+            "geometry_invariants": geometry_invariants,
+            "curvature_lock": curvature_lock,
+            "equilibrium_mode": eff_eq_mode,
+            "spec_sha256": hashlib.sha256(spec_lean.encode("utf-8")).hexdigest(),
+        }
+        obl_sha = hashlib.sha256(json.dumps(obl_summary, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         return {
             "compiled": True,
             "track": "deterministic_fast_v2_4_plus",
+            "obligation_sha256": obl_sha,
+            "fidelity_manifest": {
+                "fidelity_status": "full",
+                "linked_regimes": 1,
+                "required_regimes": 1,
+                "linked_regime_ids": [proposal.get("proposal_id", "single")],
+                "pending_regimes": [],
+                "requires_second_reviewer_signoff": False,
+            },
             "locked_spec_lean": spec_lean,
             "candidate_stub_lean": cand_stub,
         }
@@ -371,6 +404,9 @@ def compile_unified_atlas_hybrid(
         any_convex = False
         coupled_conjuncts: List[str] = []
         coupled_regime_count = 0
+        linked_regime_ids: List[str] = []
+        pending_regime_ids: List[str] = []
+        per_regime_manifest: List[Dict[str, Any]] = []
 
         for idx, ob in enumerate(obligations, 1):
             cid = ob["cluster_id"]
@@ -417,9 +453,23 @@ def compile_unified_atlas_hybrid(
             )
             if coupling_prop is not None:
                 coupled_regime_count += 1
+                linked_regime_ids.append(cid)
                 coupled_conjuncts.append(f"({r_ident} m → {coupling_prop} ∧ {phenom_term})")
             else:
+                pending_regime_ids.append(f"{cid}:{asym}")
                 coupled_conjuncts.append(f"({r_ident} m → {phenom_term})")
+
+            per_regime_manifest.append(
+                {
+                    "cluster_id": cid,
+                    "regime_ident": r_ident,
+                    "control_variable": ctrl_name,
+                    "observable_symbol": cl.get("primary_observable"),
+                    "domain_bounds": ctrl_meta["domain_bounds"],
+                    "asymptotic_regime": asym,
+                    "coupled_to_master_postulate": coupling_prop is not None,
+                }
+            )
 
         if any_convex:
             spec_lean = _ensure_import(spec_lean, "Mathlib.Analysis.Convex.Function")
@@ -448,10 +498,30 @@ def compile_unified_atlas_hybrid(
                 "refine ⟨id, Function.surjective_id, ?_⟩",
             )
 
+        req_total = len(obligations)
+        fid_status = "full" if (coupled_regime_count == req_total and req_total > 0) else "partial"
+        obl_summary = {
+            "kind": "unified_multi_regime",
+            "formulation_id": winning_candidate.get("formulation_id"),
+            "curvature_lock": curvature_lock,
+            "couple_master_postulate": couple_master_postulate,
+            "regimes": per_regime_manifest,
+            "spec_sha256": hashlib.sha256(spec_lean.encode("utf-8")).hexdigest(),
+        }
+        obl_sha = hashlib.sha256(json.dumps(obl_summary, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         return {
             "compiled": True,
             "track": "deterministic_fast_v2_4_plus",
+            "obligation_sha256": obl_sha,
             "coupled_full_domain_regimes": coupled_regime_count,
+            "fidelity_manifest": {
+                "fidelity_status": fid_status,
+                "linked_regimes": coupled_regime_count,
+                "required_regimes": req_total,
+                "linked_regime_ids": linked_regime_ids,
+                "pending_regimes": pending_regime_ids,
+                "requires_second_reviewer_signoff": False,
+            },
             "locked_spec_lean": spec_lean,
             "candidate_stub_lean": cand_stub,
         }
@@ -466,11 +536,18 @@ def compile_unified_atlas_hybrid(
 
 
 def validate_expressive_surjective_parameter_lock(spec_source: str, require_surjective: bool = True) -> List[str]:
-    """Ensures Astra-authored Expressive `LockedSpec.lean` also enforces `Function.Surjective` parameter-cone lock."""
-    if not require_surjective:
-        return []
-    audit = pee.audit_expressive_spec_fidelity(spec_source)
-    return list(audit["errors"])
+    """Ensures Astra-authored Expressive `LockedSpec.lean` also enforces `Function.Surjective` parameter-cone lock
+    and rejects reflexive tautology placeholders (`q x = q x` / `:= True`) (`P0-03-c`)."""
+    errors: List[str] = []
+    if require_surjective:
+        audit = pee.audit_expressive_spec_fidelity(spec_source)
+        errors.extend(audit["errors"])
+    stripped = pg.strip_lean_comments_and_strings(spec_source)
+    if re.search(r"\b([A-Za-z_][A-Za-z0-9_']*)\s+x\s*=\s*\1\s+x\b", stripped):
+        errors.append("Reflexive placeholder tautology (`f x = f x`) detected inside LockedSpec obligation (`P0-03-c`).")
+    if re.search(r"def\s+(?:ObservablePhenomenon|RegimePhenomenon_\d+|LockedMasterPostulate)\b[^:=\n]*:=\s*True\b", stripped):
+        errors.append("Degenerate `:= True` placeholder detected inside LockedSpec obligation (`P0-03-c`).")
+    return errors
 
 
 def _run_self_test() -> None:

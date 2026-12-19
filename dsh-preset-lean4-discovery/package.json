@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-lean4-scientific-discovery",
-  "version": "2.5.0",
-  "description": "v2.5.0-physics Scientific Discovery, Physics-Epistemic Unification & Harness²-RSI Engine (Gemini 4 Lead + GPT-6.2-Astra Prover + P/T/Onsager Symmetry + BIC/Fisher Likelihood + Variational Phase Transitions + Crucial-Experiment Lean 4 Theorems)",
+  "version": "2.6.0",
+  "description": "v2.6.0-dual-gear Scientific Discovery, Dual-Gear Governance, Research Problem Compass, Bilingual Expandable MathML Lectures & Harness²-RSI Engine (Gemini 4 Lead + GPT-6.2-Astra Prover + 13-TCB Guard)",
   "private": true,
   "type": "module",
   "engines": {

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)",
-    "description": "v2.5.0-physics 物理认识论升级：P/T/Onsager 对称性门禁、误差棒 BIC/Laplace 似然与 Fisher 可辨识性、IsLocalMin 变分相变与多稳态、反常实验隐藏变量触发、判决性实验 Lean 4 分离定理与 SciDiscovery 回归理论库。",
+    "title": "Lean 4 科学发现与自进化理论引擎 (v2.6.0 · Gemini 主控 + Astra 证明)",
+    "description": "v2.6.0 快慢双挡（Explore 敏捷探索 / Strict-Release 发刊审计）双栖升级：13 项 SHA-256 TCB 铁壁、ProofReceipt 入库字节绑定、4 轴 Claim 防夸大审计、Stage -1 课题寻题罗盘、联合校准误差传播判决性实验与中英双语零跳步演算讲义。",
     "detail": "docs/DETAIL.md"
   }
 }

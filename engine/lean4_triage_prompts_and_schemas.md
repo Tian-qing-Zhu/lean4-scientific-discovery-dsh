@@ -831,9 +831,29 @@ Instead of calling a third LLM, `triage_gatekeeper.run_decision_gate()` consumes
           },
           "quantitative_fit": {
             "type": ["object", "null"]
+          },
+          "scientific_evidence_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "blocked_by_mathlib_only": {
+            "type": "boolean"
+          },
+          "lean_proof_cost": {
+            "type": ["object", "null"]
           }
         }
       }
+    },
+    "blocked_mathlib_queue": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "schedule_policy": {
+      "type": ["object", "null"]
     },
     "rival_proposal_ids": {
       "type": "array",

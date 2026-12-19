@@ -1254,6 +1254,9 @@ Return ONLY valid JSON conforming strictly to `MasterUnificationProposalBatch`.
           "quantitative_fit": {
             "type": ["object", "null"]
           },
+          "evidence_coverage_accounting": {
+            "type": ["object", "null"]
+          },
           "physics_epistemic_score": {
             "type": "number"
           }

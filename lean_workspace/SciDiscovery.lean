@@ -1,3 +1,4 @@
+import SciDiscovery.Theories.OpenQuantumGeneralPhenomenonTheory
 import SciDiscovery.Theories.MultimodalCoherenceTransitionTheory
 import SciDiscovery.Theories.CategoricalHallMinimalQuotient
 import SciDiscovery.Theories.UnifiedKineticArrheniusFlow

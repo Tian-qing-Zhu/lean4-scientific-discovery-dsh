@@ -11,8 +11,8 @@
         "nhdsWithin",
         "onset_scaling"
       ],
-      "retrievals": 13,
-      "passes_after_retrieval": 9,
+      "retrievals": 15,
+      "passes_after_retrieval": 11,
       "quarantined": false
     },
     {
@@ -22,8 +22,8 @@
         "Filter.atTop",
         "StrictMonoOn"
       ],
-      "retrievals": 12,
-      "passes_after_retrieval": 9,
+      "retrievals": 14,
+      "passes_after_retrieval": 11,
       "quarantined": false
     },
     {

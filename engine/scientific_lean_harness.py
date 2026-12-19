@@ -44,13 +44,18 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import harness2_rsi_manager as h2
+import hybrid_spec_enhancer as hse
 import lean4_proof_gatekeeper as pg
 import lean4_spec_compiler as sc
 import literature_boundary_firewall as lbf
 import phenomenon_atlas_unifier as pau
 import triage_gatekeeper as tg
 
-DEFAULT_LEAN_WORKSPACE = HERE / "lean_workspace"
+DEFAULT_LEAN_WORKSPACE = (
+    (HERE.parent / "lean_workspace")
+    if (HERE.parent / "lean_workspace").exists()
+    else (HERE / "lean_workspace")
+)
 DEFAULT_MEMORY_FILENAME = "proof_memory.json"
 
 _DIAG_HEADER_RE = re.compile(
@@ -408,6 +413,15 @@ class ScientificLean4Harness:
         if imp_stmt not in new_root:
             new_root = imp_stmt + "\n" + new_root
 
+        # `P0-04-c`: Idempotent double-commit guard — identical merged bytes already in formal library
+        if (
+            prev_theory is not None
+            and prev_theory == merged_module
+            and imp_stmt in prev_root
+            and (f"theorem {lock_decl_name} " in prev_suite or f"def {lock_decl_name} " in prev_suite)
+        ):
+            return True, theory_path, f"IDEMPOTENT_ALREADY_COMMITTED:{theory_module_name}"
+
         try:
             theory_path.write_text(merged_module, encoding="utf-8")
             suite_lean.write_text(new_suite, encoding="utf-8")
@@ -416,7 +430,54 @@ class ScientificLean4Harness:
             ok, build_log = self._run_lake_build()
             if not ok:
                 raise RuntimeError(f"Regression `lake build` failed:\n{build_log}")
-            return True, theory_path, build_log
+
+            # `P0-04-b`: Post-merge out-of-band `#print axioms` check on the final merged regression lock declaration!
+            elan_bin = Path.home() / ".elan" / "bin"
+            base_path = os.environ.get("PATH", "")
+            env = {
+                **os.environ,
+                "PATH": f"{elan_bin}:{base_path}" if elan_bin.exists() and str(elan_bin) not in base_path else base_path,
+            }
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                suffix=".lean",
+                prefix=f"_ReleaseAxiomAudit_{theory_module_name}_",
+                dir=str(self.lean_workspace_dir),
+                delete=False,
+                encoding="utf-8",
+            ) as rf:
+                rf.write(
+                    f"import SciDiscovery.Regression.Suite\n"
+                    f"#print axioms SciDiscovery.Regression.{lock_decl_name}\n"
+                )
+                rel_audit_p = Path(rf.name)
+            try:
+                p_ax = subprocess.run(
+                    ["lake", "env", "lean", str(rel_audit_p)],
+                    cwd=str(self.lean_workspace_dir),
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=self.timeout_sec,
+                )
+            finally:
+                if rel_audit_p.exists():
+                    rel_audit_p.unlink()
+
+            ax_out = ((p_ax.stdout or "") + "\n" + (p_ax.stderr or "")).strip()
+            if p_ax.returncode != 0:
+                raise RuntimeError(f"Post-merge axiom verification failed:\n{ax_out}")
+            ax_map, ax_errs = pg.parse_print_axioms_strict(ax_out)
+            fq_lock = f"SciDiscovery.Regression.{lock_decl_name}"
+            if ax_errs or fq_lock not in ax_map:
+                raise RuntimeError(
+                    f"Post-merge `#print axioms` missing or malformed for `{fq_lock}`: errors={ax_errs}"
+                )
+            bad_ax = set(ax_map[fq_lock]) & pg.FORBIDDEN_KERNEL_AXIOMS
+            if bad_ax:
+                raise RuntimeError(f"Forbidden kernel escape axioms detected post-merge: {sorted(bad_ax)}")
+
+            return True, theory_path, build_log + f"\n[PostMergeAxiomsVerified {fq_lock}: {ax_map[fq_lock]}]"
         except Exception as exc:
             # Atomic rollback!
             root_lean.write_text(prev_root, encoding="utf-8")
@@ -437,14 +498,21 @@ class ScientificLean4Harness:
         theory_module_name: str,
         geometry_invariants: Optional[Dict[str, Any]] = None,
         commit_on_success: bool = True,
+        curvature_lock: str = "auto",
+        equilibrium_mode: str = "auto",
     ) -> HarnessCommitReport:
-        """Auto-compiles `LockedSpec.lean`, runs live Lean 4.36 repair + 4-gate audit, and commits to `SciDiscovery`."""
-        locked_spec_src, cand_stub_src = sc.compile_single_phenomenon_spec(
+        """Auto-compiles `LockedSpec.lean` via unified `hybrid_spec_enhancer`, runs 4-gate audit, and commits."""
+        comp_res = hse.compile_single_phenomenon_hybrid(
             proposal=proposal,
             frozen_target=frozen_target,
             handoff_contract=handoff_contract,
             geometry_invariants=geometry_invariants,
+            spec_mode="fast",
+            curvature_lock=curvature_lock,
+            equilibrium_mode=equilibrium_mode,
         )
+        locked_spec_src = comp_res["locked_spec_lean"]
+        cand_stub_src = comp_res["candidate_stub_lean"]
         run_ws = self.runs_root_dir / handoff_contract["winning_proposal_id"]
         pg.initialize_locked_workspace(
             workspace_dir=run_ws,
@@ -474,14 +542,21 @@ class ScientificLean4Harness:
         prover_callback: LeanProverCallback,
         theory_module_name: str,
         commit_on_success: bool = True,
+        curvature_lock: str = "auto",
+        couple_master_postulate: bool = True,
     ) -> HarnessCommitReport:
-        """Auto-compiles multi-regime `LockedSpec.lean`, runs live Lean 4.36 audit, and commits to `SciDiscovery`."""
-        locked_spec_src, cand_stub_src = sc.compile_unified_atlas_spec(
+        """Auto-compiles multi-regime `LockedSpec.lean` via unified `hybrid_spec_enhancer`, audits, and commits."""
+        comp_res = hse.compile_unified_atlas_hybrid(
             registry=registry,
             basis=basis,
             winning_candidate=winning_candidate,
             unified_contract=unified_contract,
+            spec_mode="fast",
+            curvature_lock=curvature_lock,
+            couple_master_postulate=couple_master_postulate,
         )
+        locked_spec_src = comp_res["locked_spec_lean"]
+        cand_stub_src = comp_res["candidate_stub_lean"]
         run_ws = self.runs_root_dir / unified_contract["winning_formulation_id"]
         pg.initialize_locked_unified_workspace(
             workspace_dir=run_ws,
@@ -1117,6 +1192,8 @@ def _run_live_real_kernel_self_test() -> None:
             prover_callback=_unified_prover_cb,
             theory_module_name="UnifiedKineticArrheniusFlow",
             commit_on_success=True,
+            curvature_lock="none",
+            couple_master_postulate=False,
         )
         assert rep_uni.verified is True, rep_uni
         assert rep_uni.committed_to_library is True and rep_uni.regression_build_ok is True, rep_uni

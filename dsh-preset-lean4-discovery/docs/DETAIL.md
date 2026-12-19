@@ -1,11 +1,16 @@
 ![Lean 4 科学发现与多现象统一引擎 Agent Teams 实时看板架构](preview.svg)
 
-## 功能概述（v2.5.0-physics · 物理认识论升级 + 双模/变分相变命题锁定 + Harness² 自进化）
+## 功能概述（v2.6.0-dual-gear · 快慢双挡治理 + 物理/生命科学寻题罗盘 + 双语零跳步讲义 + 13-TCB 自进化）
 
-本组合包向 DeepSeek Harness 注册 **「Lean 4 科学发现与自进化理论引擎 (v2.5.0-physics · Gemini 主控 + Astra 证明)」（`lean4-discovery`，v2.5.0）** 专职智能体预设，并为新会话自动开启 **Agent Teams 原生共享任务板**（`defaultEnabled: true`）与 15 分钟 `bash-sandbox` 编译预算。
+本组合包向 DeepSeek Harness 注册 **「Lean 4 科学发现与自进化理论引擎 (v2.6.0 · Gemini 主控 + Astra 证明)」（`lean4-discovery`，v2.6.0）** 专职智能体预设，并为新会话自动开启 **Agent Teams 原生共享任务板**（`defaultEnabled: true`）与 15 分钟 `bash-sandbox` 编译预算。完整图文操作指南见仓库 `docs/使用说明书.md`。
 
-### 0. `v2.5.0-physics` 物理认识论五大新增防线（`engine/physics_epistemic_engine.py`）
+### 0. 核心防线与双栖能力（13 项 SHA-256 只读 TCB 保护）
 
+- **Stage -1 实验物理与生命科学课题探索罗盘（`research_problem_compass.py`，`compass-probe/audit/promote`）**：联查 PubMed/EuropePMC/bioRxiv/arXiv/OpenAlex 真实文献断层，经 SymPy 比率荧光增益抵消证明、仪器约束冲突拦截与 $(q_{\max}, x_{1/2})$ 联合校准误差下的 $3\sigma$ 重复次数预算审计，输出「圣杯三阶降维阶梯 + 旗舰判决课题 + 快速突破口」，支持一键 `.vault/` 封存引文脱敏立项。
+- **快慢双挡治理（`dual_gear_policy.py`，`--gear explore | strict-release`）**：默认 `explore` 探索挡保障小样本预实验敏捷迭代；`strict-release` 发刊审计挡开启 `ProofReceipt` 入库字节快照强绑定、4 轴 `Claim` 防夸大措辞门禁（`claim-audit`）、确认集单次焚毁隔离与依赖图定向复核（`impact-check`）。
+- **零跳步中英双语可展开演算讲义（`derivation_pedagogy_compiler.py`，`compile-derivation-guide`）**：将物理主方程五步符号推演与高阶 Lean 4 黑箱战术逐行反编译为「公式 · 合法性护栏 · 物理图像 · 可展开草稿纸」三层双语讲义。
+
+0. **Stage 0.0（种子锚定之前）混乱实验数据预整编与 `H/O` 有效物理区间提取（`curate-raw-data`）**：在不修改原始实验文件（`.csv`/`.tsv`/`.dat`/`.txt`）的前提下，自动剥离仪器文件头、`OVLD`/`NaN` 与启动未热化漂移，完成 7D SI 单位换算（`mK`/`Oe`/`mT`/`uV`/`meV` 等）、非均匀网格 Lagrange 二次插值残差噪声 $\hat{\sigma}_y$ 估计、正反扫矫顽迟滞回线拆分、**单点 EMI 宇宙线尖峰剔除 vs 真实持续相变跳变保护**，并剥离高端 ADC/合规硬削顶伪饱和以锁定真实的 `H -> O` 有效物理建模区间，生成带全量隔离行号台账的 `00-实验数据预整编方案.md`。
 1. **物理对称性群与 Onsager–Casimir 倒易门禁**：在 7D SI 标量量纲之外检验空间反演（$\mathcal{P}$）、时间反演（$\mathcal{T}$）、$\mathrm{SO}(d)$ 张量阶、$\mathrm{U}(1)$ 规范荷守恒及输运系数 Onsager–Casimir 倒易关系（$O(-\mathbf{B}, -\mathbf{M}) = \eta_{\mathrm{Ons}}\, O(\mathbf{B}, \mathbf{M})$）。
 2. **实验误差棒定量似然、BIC/Laplace 贝叶斯证据与 Fisher 可辨识性**：对原始实验数据 $(x_i, y_i \pm \sigma_i)$ 执行纯 Python+SymPy 多起点对数参数化 Levenberg–Marquardt 拟合，计算 $\chi^2/\mathrm{dof}$、BIC、Laplace $\ln Z$ 及对数坐标 Fisher 信息矩阵特征值条件数，精准区分交叉区函数族（如 $\frac{x}{1+x}$ vs $\tanh x$ vs $1-e^{-x}$）并拦截病态不可辨识参数乘积。
 3. **`IsLocalMin` 变分自由能相变与自发对称性破缺轨道 + 非微扰本性奇点极限**：支持从光滑 Landau–Ginzburg 自由能 $\mathcal{F}(p, x, y)$ 零 Token 编译 Mathlib `IsLocalMin` 命题（解锁一级/二级相变、双稳态与破缺共存分支 $y_1 \neq y_2$），并支持 Arrhenius/Kondo/WKB 本性奇点 $e^{-C/x^\gamma}$ 与先求解后取极限的奇异摄动校验。
@@ -22,7 +27,7 @@
    - `c5` Stage 0 量纲态射记忆（`<= 2KB`）+ 多探针确定性门禁打分 `Probe–Compose`；
    - `c6` AST 按需触发证明蓝图（闲时 `0` Token）+ `(失败 -> 修复通过)` 行为对比自动沉淀；
    - `c7` 零 Token SymPy 多项式整除 `linear_combination` 余因子合成器；
-   - SHA-256 锁定全部 8 个 TCB 门禁与 Schema 文件，并拦截任何物理流派偏见写入记忆。
+   - SHA-256 锁定全部 13 个 TCB 门禁与 Schema 文件，按模型档位隔离胜率账本，并拦截任何物理流派偏见写入记忆。
 3. **持久化 `SciDiscovery` Lean 4 回归理论库（零下载复用本机 Mathlib）**：
    - 获证理论经 `commit-theory` 自动归档至 `lean_workspace/SciDiscovery/Theories/<Name>.lean`，写入 `Suite.lean` 不可变类型签名锁并执行全库 `lake build`（失败自动原子回滚）。
 4. **Gemini 4 主控 + GPT-6.2-Astra 证明异构分工**：
@@ -31,4 +36,4 @@
 
 ## 实时监督口令
 
-`进度` ｜ `查看记忆` / `RSI状态` ｜ `入库 <论文路径...>` ｜ `入库理论 <TheoryName>` ｜ `查看图谱` ｜ `调整覆盖率 <0.5~1.0>` ｜ `启动统一证明` ｜ `并行证明` ｜ `加一条：<新约束>` ｜ `停` ｜ `继续` ｜ `解封溯源`
+`探索课题 <大方向> [| 实验室手段：<约束>]` ｜ `进度` ｜ `整理数据 <原始数据路径...>` ｜ `物理审计 <提案JSON>` ｜ `判决实验 <P_A> <P_B>` ｜ `异常升格` ｜ `查看记忆` / `RSI状态` ｜ `入库 <论文路径...>` ｜ `入库理论 <TheoryName>` ｜ `查看图谱` ｜ `调整覆盖率 <0.5~1.0>` ｜ `启动统一证明` ｜ `并行证明` ｜ `加一条：<新约束>` ｜ `停` ｜ `继续` ｜ `解封溯源`
